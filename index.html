@@ -12,8 +12,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <!-- Module 5: أكمل الحزمة | HAI Bundle Challenge Scripts -->
-  <script src="hai-bundle-cases.js"></script>
-  <script src="hai-bundle-engine.js"></script>
+  <script src="js/hai-bundle-cases.js?v=2.2"></script>
+  <script src="js/hai-bundle-engine.js?v=2.2"></script>
+  <!-- Unified Play Mode (Individual / Groups), Participant Registration & Live Supervisor Results Board -->
+  <script src="js/unified-session.js?v=1.0"></script>
 
   <style>
     /* =========================================================================
@@ -2504,9 +2506,9 @@
       
       <!-- 🔍 1. BRAND LOGO & TITLE (PROMINENT & ENLARGED ON LEFT) 🔍 -->
       <div class="flex items-center gap-3 sm:gap-4 shrink-0 cursor-pointer" onclick="switchMainView('portal')" title="IPC Training Puzzles • العودة إلى البوابة الرئيسية">
-        <img src="ipc-logo.jpg" alt="IPC Logo" 
+        <img src="assets/ipc-logo.jpg" alt="IPC Logo" 
              class="h-12 sm:h-14 md:h-16 w-auto object-contain rounded-full border-2 border-cyan-300 bg-white p-1 shrink-0 shadow-lg cursor-pointer hover:scale-105 transition-transform" 
-             onerror="this.src='template.jpg'">
+             onerror="this.src='assets/template.jpg'">
         <div class="flex flex-col justify-center">
           <div class="flex items-center gap-2 sm:gap-2.5">
             <h1 class="text-base sm:text-lg md:text-xl lg:text-2xl font-black tracking-tight text-white leading-none hover:text-cyan-300 transition-colors whitespace-nowrap">
@@ -2559,6 +2561,13 @@
           <span class="text-base sm:text-lg">📲</span><span class="hidden 2xl:inline">QR</span>
         </button>
 
+        <!-- 🎯 SOLO INDIVIDUAL PLAY CONSOLE (PROFESSOR DASHBOARD) -->
+        <button id="univ-btn-solo" onclick="openSoloSessionModal(currentMainView && currentMainView !== 'portal' ? currentMainView : 'puzzle')" title="اللعب الفردي ولوحة نتائج الطلاب المباشرة" class="solo-hide-in-student px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-500 hover:to-blue-600 text-white border-2 border-indigo-300/70 text-xs sm:text-sm font-black transition active:scale-95 shadow-md cursor-pointer flex items-center gap-1.5 shrink-0">
+          <span class="text-base sm:text-lg">🎯</span>
+          <span class="hidden md:inline" dir="rtl">اللعب الفردي</span>
+          <span id="univ-solo-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black leading-none">0</span>
+        </button>
+
         <!-- 🎓 MY CERTIFICATE -->
         <button id="univ-btn-certificate" onclick="showCertificate()" title="عرض وطباعة شهادة الإتمام (Certificate)" class="p-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-black transition active:scale-95 shadow-md cursor-pointer flex items-center gap-1.5">
           <span class="text-base sm:text-lg">🎓</span><span class="hidden 2xl:inline">Cert</span>
@@ -2580,11 +2589,11 @@
       
       <!-- 🔍 LEFT SIDE: STANDALONE FIXED LOGO CARD (ALONE ON L.T SIDE) 🔍 -->
       <div id="header-logo-card" class="flex-shrink-0 bg-white p-3 sm:p-4 rounded-3xl shadow-xl border-4 border-cyan-400 flex flex-col items-center justify-center w-full md:w-48 lg:w-52 transition-all">
-        <img id="header-logo-img" onclick="handleSecretLogoGesture()" style="cursor: pointer;" src="ipc-logo.jpg" 
+        <img id="header-logo-img" onclick="handleSecretLogoGesture()" style="cursor: pointer;" src="assets/ipc-logo.jpg" 
              alt="Infection Prevention & Control Training Center Logo" 
              class="w-28 sm:w-32 md:w-36 h-auto object-contain rounded-2xl"
              style="image-rendering: -webkit-optimize-contrast;"
-             onerror="this.src='template.jpg'" />
+             onerror="this.src='assets/template.jpg'" />
         <div class="text-center mt-2 font-bold text-[10px] text-slate-800 leading-tight">
           Hammam Jubran Rjoup / MSN, CPIC
         </div>
@@ -2908,7 +2917,29 @@
         <!-- ======================================================== -->
         <!-- 🏠 MODULE VIEW 0: MAIN TRAINING PORTAL (WELCOME HUB) 🏠  -->
         <!-- ======================================================== -->
-        <div id="view-portal" class="flex flex-col items-center justify-center w-full py-0.5">
+        <div id="view-portal" class="flex flex-col items-center justify-center w-full py-0.5 gap-3">
+
+          <!-- 🎯 PROFESSOR SOLO SESSION LIVE BAR -->
+          <div id="portal-solo-banner" class="solo-hide-in-student w-full max-w-[1400px] mx-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#041b3a] via-[#0a2752] to-[#041b3a] border border-indigo-400/60 text-white shadow-lg flex flex-wrap items-center justify-between gap-3" dir="rtl">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-indigo-500/25 border border-indigo-400/60 flex items-center justify-center text-lg">🎯</span>
+              <div>
+                <div class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
+                  <span>وضع اللعب الفردي للطلاب (QR خاص لكل طالب)</span>
+                  <span id="portal-solo-live-pill" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-[10px] font-black">جلسة نشطة</span>
+                </div>
+                <div id="portal-solo-summary-text" class="text-[11px] text-indigo-200 font-medium">اختر «اللعب الفردي» بجانب أي لعبة لفتح جلسة وإنشاء رموز QR فردية ومتابعة النتائج مباشرة.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="openSoloSessionModal(null, 'results')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition active:scale-95 cursor-pointer flex items-center gap-1.5 border border-indigo-300/40">
+                <span>📊</span> <span>لوحة النتائج المباشرة</span>
+              </button>
+              <button type="button" onclick="openSoloSessionModal(null, 'archive')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 text-xs font-black transition active:scale-95 cursor-pointer flex items-center gap-1.5 border border-amber-400/40">
+                <span>📁</span> <span>سجل الجلسات</span>
+              </button>
+            </div>
+          </div>
 
           <!-- 🚀 RESPONSIVE 5-MODULE PUZZLE GALLERY (CLEAN 3+2 CENTERED ZERO-SCROLL GRID) 🚀 -->
           <div class="portal-gallery-container flex flex-wrap justify-center gap-3 w-full max-w-[1400px] mx-auto">
@@ -2932,13 +2963,18 @@
                   Stage 1: Assemble 6 chain links • Stage 2: Break links using 11 CDC Standard Precautions.
                 </p>
               </div>
-              <div class="card-action-col mt-2 pt-2 border-t border-cyan-500/30 flex items-center justify-between gap-2">
+              <div class="card-action-col mt-2 pt-2 border-t border-cyan-500/30 flex items-center justify-between gap-2 flex-wrap">
                 <button type="button" onclick="event.stopPropagation(); openPortalCardDetails(1);" class="card-details-btn text-[11px] font-bold text-cyan-200 hover:text-white flex items-center gap-1 hover:underline cursor-pointer">
                   <span>ℹ️</span> <span class="details-btn-full">Details | تفاصيل</span><span class="details-btn-short">تفاصيل</span>
                 </button>
-                <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 group-hover:from-cyan-500 group-hover:to-teal-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
-                  <span>Start <span class="start-btn-full">Puzzle 1</span><span class="start-btn-short">1</span></span> <span>➡️</span>
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="event.stopPropagation(); openSoloSessionModal('puzzle');" class="solo-hide-in-student px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[11px] shadow flex items-center gap-1 transition active:scale-95 border border-indigo-300/50 cursor-pointer" title="فتح جلسة لعب فردي لهذه اللعبة">
+                    <span>🎯</span> <span dir="rtl">اللعب الفردي</span>
+                  </button>
+                  <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 group-hover:from-cyan-500 group-hover:to-teal-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
+                    <span>Start <span class="start-btn-full">Puzzle 1</span><span class="start-btn-short">1</span></span> <span>➡️</span>
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -2961,13 +2997,18 @@
                   Interactive matching challenge: Connect 14 core IPC clinical terms to authoritative definitions.
                 </p>
               </div>
-              <div class="card-action-col mt-2 pt-2 border-t border-teal-500/30 flex items-center justify-between gap-2">
+              <div class="card-action-col mt-2 pt-2 border-t border-teal-500/30 flex items-center justify-between gap-2 flex-wrap">
                 <button type="button" onclick="event.stopPropagation(); openPortalCardDetails(2);" class="card-details-btn text-[11px] font-bold text-teal-200 hover:text-white flex items-center gap-1 hover:underline cursor-pointer">
                   <span>ℹ️</span> <span class="details-btn-full">Details | تفاصيل</span><span class="details-btn-short">تفاصيل</span>
                 </button>
-                <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 group-hover:from-teal-500 group-hover:to-emerald-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
-                  <span>Start <span class="start-btn-full">Puzzle 2</span><span class="start-btn-short">2</span></span> <span>➡️</span>
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="event.stopPropagation(); openSoloSessionModal('icebreaker');" class="solo-hide-in-student px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[11px] shadow flex items-center gap-1 transition active:scale-95 border border-indigo-300/50 cursor-pointer" title="فتح جلسة لعب فردي لهذه اللعبة">
+                    <span>🎯</span> <span dir="rtl">اللعب الفردي</span>
+                  </button>
+                  <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 group-hover:from-teal-500 group-hover:to-emerald-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
+                    <span>Start <span class="start-btn-full">Puzzle 2</span><span class="start-btn-short">2</span></span> <span>➡️</span>
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -2990,13 +3031,18 @@
                   Select additional precautions, equip task-tailored PPE, and sequence donning & doffing safely.
                 </p>
               </div>
-              <div class="card-action-col mt-2 pt-2 border-t border-emerald-500/30 flex items-center justify-between gap-2">
+              <div class="card-action-col mt-2 pt-2 border-t border-emerald-500/30 flex items-center justify-between gap-2 flex-wrap">
                 <button type="button" onclick="event.stopPropagation(); openPortalCardDetails(3);" class="card-details-btn text-[11px] font-bold text-emerald-200 hover:text-white flex items-center gap-1 hover:underline cursor-pointer">
                   <span>ℹ️</span> <span class="details-btn-full">Details | تفاصيل</span><span class="details-btn-short">تفاصيل</span>
                 </button>
-                <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 group-hover:from-emerald-500 group-hover:to-teal-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
-                  <span>Start <span class="start-btn-full">Module 3</span><span class="start-btn-short">3</span></span> <span>➡️</span>
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="event.stopPropagation(); openSoloSessionModal('guardians');" class="solo-hide-in-student px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[11px] shadow flex items-center gap-1 transition active:scale-95 border border-indigo-300/50 cursor-pointer" title="فتح جلسة لعب فردي لهذه اللعبة">
+                    <span>🎯</span> <span dir="rtl">اللعب الفردي</span>
+                  </button>
+                  <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 group-hover:from-emerald-500 group-hover:to-teal-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
+                    <span>Start <span class="start-btn-full">Module 3</span><span class="start-btn-short">3</span></span> <span>➡️</span>
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -3019,13 +3065,18 @@
                   3 Domains: Safe Injections • Medication Safety • Sharps Safety. Single domain & mixed challenge!
                 </p>
               </div>
-              <div class="card-action-col mt-2 pt-2 border-t border-violet-500/30 flex items-center justify-between gap-2">
+              <div class="card-action-col mt-2 pt-2 border-t border-violet-500/30 flex items-center justify-between gap-2 flex-wrap">
                 <button type="button" onclick="event.stopPropagation(); openPortalCardDetails(4);" class="card-details-btn text-[11px] font-bold text-violet-200 hover:text-white flex items-center gap-1 hover:underline cursor-pointer">
                   <span>ℹ️</span> <span class="details-btn-full">Details | تفاصيل</span><span class="details-btn-short">تفاصيل</span>
                 </button>
-                <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 group-hover:from-violet-500 group-hover:to-indigo-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
-                  <span>Start <span class="start-btn-full">Module 4</span><span class="start-btn-short">4</span></span> <span>➡️</span>
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="event.stopPropagation(); openSoloSessionModal('safe-injection');" class="solo-hide-in-student px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[11px] shadow flex items-center gap-1 transition active:scale-95 border border-indigo-300/50 cursor-pointer" title="فتح جلسة لعب فردي لهذه اللعبة">
+                    <span>🎯</span> <span dir="rtl">اللعب الفردي</span>
+                  </button>
+                  <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 group-hover:from-violet-500 group-hover:to-indigo-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
+                    <span>Start <span class="start-btn-full">Module 4</span><span class="start-btn-short">4</span></span> <span>➡️</span>
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -3048,13 +3099,18 @@
                   4 Stations: CLABSI • CAUTI • VAP • SSI. Spot scene errors, build bundles & audit 100 cases!
                 </p>
               </div>
-              <div class="card-action-col mt-2 pt-2 border-t border-blue-500/30 flex items-center justify-between gap-2">
+              <div class="card-action-col mt-2 pt-2 border-t border-blue-500/30 flex items-center justify-between gap-2 flex-wrap">
                 <button type="button" onclick="event.stopPropagation(); openPortalCardDetails(5);" class="card-details-btn text-[11px] font-bold text-blue-200 hover:text-white flex items-center gap-1 hover:underline cursor-pointer">
                   <span>ℹ️</span> <span class="details-btn-full">Details | تفاصيل</span><span class="details-btn-short">تفاصيل</span>
                 </button>
-                <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 group-hover:from-blue-500 group-hover:to-indigo-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
-                  <span>Start <span class="start-btn-full">Module 5</span><span class="start-btn-short">5</span></span> <span>➡️</span>
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="event.stopPropagation(); openSoloSessionModal('bundle-challenge');" class="solo-hide-in-student px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[11px] shadow flex items-center gap-1 transition active:scale-95 border border-indigo-300/50 cursor-pointer" title="فتح جلسة لعب فردي لهذه اللعبة">
+                    <span>🎯</span> <span dir="rtl">اللعب الفردي</span>
+                  </button>
+                  <span class="card-start-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 group-hover:from-blue-500 group-hover:to-indigo-500 text-white font-black text-xs shadow flex items-center gap-1 transition">
+                    <span>Start <span class="start-btn-full">Module 5</span><span class="start-btn-short">5</span></span> <span>➡️</span>
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -3921,7 +3977,11 @@
                     Outstanding clinical mastery! You have successfully connected all 14 Infection Prevention & Control definitions across both Stage 1 and Stage 2.
                   </p>
                 </div>
-                <div class="flex items-center gap-2 flex-wrap justify-center mt-1">
+                <div id="match-solo-submitted-banner" class="hidden w-full p-3.5 rounded-2xl bg-emerald-600/90 border-2 border-emerald-300 text-white text-center shadow-lg" dir="rtl">
+                  <div class="text-sm sm:text-base font-black">✅ تم حفظ وإرسال نتيجتك بنجاح إلى الأستاذ!</div>
+                  <div class="text-xs text-emerald-100 mt-0.5">تم إغلاق هذا الرمز بعد التسليم ولا يمكن استخدامه لبدء محاولة جديدة.</div>
+                </div>
+                <div class="solo-hide-in-student flex items-center gap-2 flex-wrap justify-center mt-1">
                   <button onclick="sound.playApplause(); showToast('👏 Standing Ovation!', 'Crowd applause and clapping playing!', 'emerald');" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition active:scale-95 shadow flex items-center gap-1.5 cursor-pointer">
                     <span>👏</span> <span>Replay Applause</span>
                   </button>
@@ -4633,16 +4693,21 @@
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-5">
-        <button onclick="restartTimerAndDismiss(600)" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-black text-xs sm:text-sm shadow-xl transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer border border-red-300/40">
+        <button id="btn-timeup-solo-submit" onclick="closeModal('timeup-modal'); if(typeof submitSoloCurrentProgressOnTimeUp==='function') submitSoloCurrentProgressOnTimeUp();" class="hidden w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm shadow-xl transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer border border-emerald-300/40">
+          <span>📤</span>
+          <span>تسليم النتيجة الحالية للأستاذ</span>
+        </button>
+
+        <button onclick="restartTimerAndDismiss(600)" class="solo-hide-in-student w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-black text-xs sm:text-sm shadow-xl transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer border border-red-300/40">
           <span>↺</span>
           <span>Replay 10-Min Timer (إعادة المؤقت)</span>
         </button>
 
-        <button onclick="closeModal('timeup-modal')" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer border border-slate-600">
+        <button onclick="closeModal('timeup-modal')" class="solo-hide-in-student w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer border border-slate-600">
           <span>Continue Playing (متابعة)</span>
         </button>
 
-        <button onclick="closeModal('timeup-modal'); switchMainView('portal');" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-cyan-800 hover:bg-cyan-700 text-cyan-200 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer border border-cyan-500/50">
+        <button onclick="closeModal('timeup-modal'); switchMainView('portal');" class="solo-hide-in-student w-full sm:w-auto px-5 py-3 rounded-2xl bg-cyan-800 hover:bg-cyan-700 text-cyan-200 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer border border-cyan-500/50">
           <span>🏠 Main Portal</span>
         </button>
       </div>
@@ -4830,7 +4895,7 @@
 
       <div class="border-2 sm:border-4 border-dashed border-cyan-700/40 p-3 sm:p-8 rounded-2xl">
         <div class="flex justify-center items-center gap-3 mb-2">
-          <img src="ipc-logo.jpg" alt="IPC Emblem" class="w-14 h-14 sm:w-20 sm:h-20 object-contain" />
+          <img src="assets/ipc-logo.jpg" alt="IPC Emblem" class="w-14 h-14 sm:w-20 sm:h-20 object-contain" />
         </div>
         <div class="text-[11px] tracking-widest font-black uppercase text-cyan-800">
           Infection Prevention and Control Training Center
@@ -4863,7 +4928,7 @@
       
       <div class="flex items-center justify-between pb-3.5 border-b border-slate-200 mb-4">
         <div class="flex items-center gap-3">
-          <img src="ipc-logo.jpg" alt="Logo" class="w-12 h-12 object-contain rounded-xl" />
+          <img src="assets/ipc-logo.jpg" alt="Logo" class="w-12 h-12 object-contain rounded-xl" />
           <div>
             <h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
               📋 IPC Trainer Facilitator Key & Debrief Guide
@@ -7107,6 +7172,7 @@
         renderBoardSlots();
         renderChainPiecesBank();
         checkStage1Completion();
+        if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('puzzle');
       } else {
         if (sound && sound.playWrongSoft) sound.playWrongSoft();
         const nodeEl = document.getElementById(`node-${slotIndex}`);
@@ -7463,6 +7529,17 @@
 
         // 7. Check challenge completion
         checkStage2Completion();
+        if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('puzzle');
+        if (window.IPCUnified && typeof window.IPCUnified.recordProgress === 'function') {
+          const pScore = (teams && teams[currentTeamIndex]) ? (teams[currentTeamIndex].score || 0) : 0;
+          const bCount = Object.keys(brokenLinksMap || {}).length;
+          window.IPCUnified.recordProgress('puzzle', {
+            score: pScore,
+            maxScore: 900,
+            percentage: Math.min(100, Math.round((pScore / 900) * 100)),
+            progressText: `كسر ${bCount}/6 حلقات`
+          });
+        }
       } else {
         // MISMATCH: Friendly bounce & educational hint (score and link state unchanged!)
         const nodeEl = document.getElementById(`node-${linkIndex}`);
@@ -7491,6 +7568,29 @@
       // If all 6 links are broken (or total applications >= 6)
       if (brokenCount >= 6 && teams && teams[currentTeamIndex] && !teams[currentTeamIndex].stage2Complete) {
         teams[currentTeamIndex].stage2Complete = true;
+        const scoreVal = teams[currentTeamIndex].score || 0;
+        const elapsedSecs = Math.max(0, 600 - challengeSeconds);
+        const pctVal = Math.min(100, Math.round((scoreVal / 900) * 100));
+        if (window.isSoloStudentSession && typeof submitSoloAttempt === 'function') {
+          submitSoloAttempt({
+            score: scoreVal,
+            maxScore: 900,
+            percentage: pctVal,
+            durationSeconds: elapsedSecs,
+            progressText: `كسر جميع الحلقات 6/6 (${totalApplied} أداة)`,
+            details: { totalApplied, stage1Complete: true, stage2Complete: true },
+            gameState: captureSoloGameState('puzzle')
+          });
+        }
+        if (window.IPCUnified && typeof window.IPCUnified.recordCompletion === 'function') {
+          window.IPCUnified.recordCompletion('puzzle', {
+            score: scoreVal,
+            maxScore: 900,
+            percentage: pctVal,
+            durationSeconds: elapsedSecs,
+            progressText: `كسر جميع الحلقات 6/6 (${totalApplied} أداة)`
+          });
+        }
         setTimeout(() => {
           if (sound && sound.playStageVictory) sound.playStageVictory();
           openStage2CompletionModal(totalApplied);
@@ -7700,6 +7800,12 @@
             </div>
 
             <!-- 🎯 WHAT TO DO NEXT ACTION SECTION 🎯 -->
+            ${window.isSoloStudentSession ? `
+              <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 border-2 border-emerald-300 text-center text-white shadow-xl" dir="rtl">
+                <div class="text-base sm:text-lg font-black">✅ تم حفظ وإرسال نتيجتك بنجاح إلى الأستاذ!</div>
+                <div class="text-xs text-emerald-100 mt-1">الطالب: <strong>${typeof escapeHtmlSolo === 'function' ? escapeHtmlSolo((window.soloStudentState && window.soloStudentState.studentName) ? window.soloStudentState.studentName : activeTeam.name) : ((window.soloStudentState && window.soloStudentState.studentName) ? window.soloStudentState.studentName : activeTeam.name)}</strong> • النقاط: <strong>${activeTeam.score}</strong> • تم إغلاق هذا الرمز بعد التسليم ولا يمكن استخدامه لمحاولة جديدة.</div>
+              </div>
+            ` : `
             <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-500/40 text-center">
               <div class="text-xs font-black uppercase tracking-wider text-cyan-300 mb-2 flex items-center justify-center gap-1.5">
                 <span>🎯</span> <span>WHAT TO DO NEXT? • ما هي خطوتك التالية؟</span>
@@ -7743,6 +7849,7 @@
                 </button>
               </div>
             </div>
+            `}
 
           </div>
         </div>
@@ -9534,6 +9641,11 @@
     }
 
     function switchMainView(viewName) {
+      if (window.isSoloStudentSession && window.soloAssignedGameId && viewName !== window.soloAssignedGameId) {
+        showToast("🔒 وضع اللعب الفردي", "أنت داخل جلسة فردية مخصصة لهذه اللعبة فقط.", "amber");
+        return;
+      }
+
       const prevView = currentMainView;
 
       // 🔒 Close previous puzzle if switching between different puzzles
@@ -9544,10 +9656,14 @@
       currentMainView = viewName;
       updateUniversalHeaderTabs(viewName);
 
-      // Update browser URL query so reload retains active puzzle
+      // Update browser URL query so reload retains active puzzle (preserve solo/student params)
       if (window.history && window.history.replaceState) {
         try {
-          if (viewName === 'portal') {
+          const curParams = new URLSearchParams(window.location.search);
+          if (curParams.has('soloSession') || curParams.has('token') || curParams.has('mode') || curParams.has('soloMode')) {
+            curParams.set('view', viewName);
+            window.history.replaceState({}, '', '?' + curParams.toString());
+          } else if (viewName === 'portal') {
             window.history.replaceState({}, '', window.location.pathname);
           } else {
             window.history.replaceState({}, '', '?view=' + viewName);
@@ -9776,9 +9892,10 @@
         if (btnGuardians) btnGuardians.className = "w-full text-left p-3.5 rounded-2xl border-2 transition-all duration-200 flex flex-col gap-1 shadow active:scale-98 bg-gradient-to-r from-emerald-950 via-[#023b32] to-teal-900 border-emerald-400 text-white shadow-emerald-500/30 ring-2 ring-emerald-400/30";
         if (mobGuardians) mobGuardians.className = "flex-1 min-w-[115px] py-2 px-2 rounded-xl text-[11px] font-black transition flex items-center justify-center gap-1 bg-emerald-700 text-white shadow";
 
-        if (typeof initGuardiansGame === 'function') {
+        if (typeof initGuardiansGame === 'function' && !window.__soloGuardiansRestored) {
           initGuardiansGame();
         }
+        window.__soloGuardiansRestored = false;
         fitGameToScreen();
         showToast("🛡️ درع الوقاية نشط", "اختر الاحتياطات، جهّز معدات الوقاية، واخلعها بأمان!", "emerald");
       }
@@ -10149,6 +10266,8 @@ function _legacySwitchMainView(viewName) {
       const trainerControls = document.querySelectorAll('.trainer-only');
       trainerControls.forEach(el => el.style.setProperty('display', 'none', 'important'));
 
+      document.querySelectorAll('.solo-hide-in-student').forEach(el => el.style.setProperty('display', 'none', 'important'));
+
       const studentOnly = document.querySelectorAll('.student-only');
       studentOnly.forEach(el => el.style.setProperty('display', 'inline-flex', 'important'));
 
@@ -10181,6 +10300,9 @@ function _legacySwitchMainView(viewName) {
       }
 
       showToast("🎓 وضع الطالب نشط", "مرحباً بكم في لغز مكافحة العدوى! أظهر مهاراتك لحماية المرضى.", "emerald");
+      if (window.IPCUnified && typeof window.IPCUnified.onAuthChanged === 'function') {
+        window.IPCUnified.onAuthChanged();
+      }
     }
 
     const TRAINER_SECURITY_KEY = "Jubrannajah@2025";
@@ -10245,6 +10367,7 @@ function _legacySwitchMainView(viewName) {
 
       const trainerControls = document.querySelectorAll('.trainer-only');
       trainerControls.forEach(el => el.style.removeProperty('display'));
+      document.querySelectorAll('.solo-hide-in-student').forEach(el => el.style.removeProperty('display'));
 
       const univAdminBtn = document.getElementById('univ-btn-admin-login');
       if (univAdminBtn) {
@@ -10255,6 +10378,9 @@ function _legacySwitchMainView(viewName) {
           if (typeof toggleSupervisorMenu === 'function') toggleSupervisorMenu(e);
           else showToast("👨‍🏫 وضع المشرف", "صلاحيات المدرب مفعلة بالكامل.", "emerald");
         };
+      }
+      if (window.IPCUnified && typeof window.IPCUnified.onAuthChanged === 'function') {
+        window.IPCUnified.onAuthChanged();
       }
     }
 
@@ -11099,6 +11225,16 @@ function _legacySwitchMainView(viewName) {
         showToast("✅ Correct Match!", `+25 Pts awarded to ${teams[currentTeamIndex].name} for "${termObj ? termObj.term : 'term'}"!`, "emerald");
 
         renderMatchUI();
+        if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('icebreaker');
+        if (window.IPCUnified && typeof window.IPCUnified.recordProgress === 'function') {
+          const mScore = (teams && teams[currentTeamIndex]) ? (teams[currentTeamIndex].score || 0) : (matchMatchedIds.size * 25);
+          window.IPCUnified.recordProgress('icebreaker', {
+            score: mScore,
+            maxScore: 350,
+            percentage: Math.min(100, Math.round((matchMatchedIds.size / 14) * 100)),
+            progressText: `مطابقة ${matchMatchedIds.size}/14`
+          });
+        }
 
         // Check Stage completion
         const stage1Ids = [1, 2, 3, 4, 5, 6, 7];
@@ -11116,6 +11252,30 @@ function _legacySwitchMainView(viewName) {
           if (banner) banner.classList.remove('hidden');
           sound.playApplause(); // 👏 Realistic Hand Clapped / Clapping Sound (تصفيق حار)!
           showToast("👏 CONGRATULATIONS! ALL 14 MATCHED!", "Standing ovation! Clapping and applause active!", "emerald");
+
+          const mScoreFinal = (teams && teams[currentTeamIndex] && teams[currentTeamIndex].score > 0) ? teams[currentTeamIndex].score : 350;
+          const mElapsedSecs = Math.max(0, 600 - challengeSeconds);
+          const mPctFinal = Math.min(100, Math.round((mScoreFinal / 350) * 100));
+          if (window.isSoloStudentSession && typeof submitSoloAttempt === 'function') {
+            submitSoloAttempt({
+              score: mScoreFinal,
+              maxScore: 350,
+              percentage: mPctFinal,
+              durationSeconds: mElapsedSecs,
+              progressText: '14 / 14 مطابقة كاملة',
+              details: { matched: 14, total: 14 },
+              gameState: captureSoloGameState('icebreaker')
+            });
+          }
+          if (window.IPCUnified && typeof window.IPCUnified.recordCompletion === 'function') {
+            window.IPCUnified.recordCompletion('icebreaker', {
+              score: mScoreFinal,
+              maxScore: 350,
+              percentage: mPctFinal,
+              durationSeconds: mElapsedSecs,
+              progressText: '14 / 14 مطابقة كاملة'
+            });
+          }
 
           // 🔔 TRIGGER FACILITATOR COMPLETION MESSAGE ALERT FOR PUZZLE 2
           notifyFacilitatorPuzzleComplete({
@@ -12193,6 +12353,7 @@ function _legacySwitchMainView(viewName) {
           guardiansCurrentStage = 2;
           hideGuardiansFeedback();
           renderGuardiansUI();
+          if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('guardians');
           sound.playActionTransition();
         });
       } else {
@@ -12312,6 +12473,7 @@ function _legacySwitchMainView(viewName) {
             guardiansCurrentStage = 3;
             hideGuardiansFeedback();
             renderGuardiansUI();
+            if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('guardians');
             sound.playActionTransition();
           });
         }
@@ -12759,6 +12921,7 @@ function _legacySwitchMainView(viewName) {
         guardiansCurrentStage = 1;
         resetCurrentCaseStageState();
         renderGuardiansUI();
+        if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('guardians');
         sound.playActionTransition();
       } else {
         pauseGuardiansTimer();
@@ -12775,6 +12938,32 @@ function _legacySwitchMainView(viewName) {
       const workspace = document.getElementById('guardians-stage-workspace');
       if (!workspace) return;
       const t = GUARDIANS_I18N[guardiansLang];
+
+      const totalCases = guardiansSessionCases.length || 4;
+      const gScorePts = guardiansFirstAttemptScore * 25;
+      const gMaxPts = totalCases * 25;
+      const gPct = Math.round((guardiansFirstAttemptScore / totalCases) * 100);
+      const gDuration = Math.max(0, 600 - guardiansTimerSeconds);
+      if (window.isSoloStudentSession && typeof submitSoloAttempt === 'function') {
+        submitSoloAttempt({
+          score: gScorePts,
+          maxScore: gMaxPts,
+          percentage: gPct,
+          durationSeconds: gDuration,
+          progressText: `${guardiansFirstAttemptScore} / ${totalCases} حالات من المحاولة الأولى (${gPct}%)`,
+          details: { firstAttemptCorrect: guardiansFirstAttemptScore, totalCases },
+          gameState: captureSoloGameState('guardians')
+        });
+      }
+      if (window.IPCUnified && typeof window.IPCUnified.recordCompletion === 'function') {
+        window.IPCUnified.recordCompletion('guardians', {
+          score: gScorePts,
+          maxScore: gMaxPts,
+          percentage: gPct,
+          durationSeconds: gDuration,
+          progressText: `${guardiansFirstAttemptScore} / ${totalCases} حالات من المحاولة الأولى (${gPct}%)`
+        });
+      }
 
       const m = Math.floor(guardiansTimerSeconds / 60);
       const s = guardiansTimerSeconds % 60;
@@ -12852,6 +13041,12 @@ function _legacySwitchMainView(viewName) {
           </div>
 
           <!-- Actions -->
+          ${window.isSoloStudentSession ? `
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-center border-2 border-emerald-300 shadow-lg" dir="rtl">
+              <div class="text-sm sm:text-base font-black">✅ تم حفظ وإرسال نتيجتك بنجاح إلى الأستاذ!</div>
+              <div class="text-xs text-emerald-100 mt-1">تم إغلاق هذا الرمز بعد التسليم ولا يمكن استخدامه لبدء محاولة جديدة.</div>
+            </div>
+          ` : `
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
             <button onclick="switchMainView('portal')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs sm:text-sm transition active:scale-95 border border-slate-300 cursor-pointer">
               🏛️ العودة إلى البوابة الرئيسية
@@ -12860,6 +13055,7 @@ function _legacySwitchMainView(viewName) {
               <span>${t.playAgainBtn}</span>
             </button>
           </div>
+          `}
 
         </div>
       `;
@@ -13375,6 +13571,7 @@ function _legacySwitchMainView(viewName) {
 
     function initSafeInjectionUI() {
       renderSafeInjectionTopBar();
+      if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('safe-injection');
       if (!siCurrentMode) {
         renderSafeInjectionStartScreen();
       } else if (siCurrentIdx < siCurrentCases.length) {
@@ -13412,6 +13609,7 @@ function _legacySwitchMainView(viewName) {
     function toggleSafeInjectionLanguage() {
       siActiveLanguage = (siActiveLanguage === 'ar') ? 'en' : 'ar';
       renderSafeInjectionTopBar();
+      if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('safe-injection');
       if (!siCurrentMode) {
         renderSafeInjectionStartScreen();
       } else if (siCurrentIdx < siCurrentCases.length) {
@@ -13588,6 +13786,7 @@ function _legacySwitchMainView(viewName) {
 
       startSiTimer();
       renderSafeInjectionTopBar();
+      if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('safe-injection');
       renderSafeInjectionQuestion();
     }
 
@@ -13709,6 +13908,7 @@ function _legacySwitchMainView(viewName) {
       });
 
       renderSafeInjectionTopBar();
+      if (window.isSoloStudentSession && typeof syncSoloProgress === 'function') syncSoloProgress('safe-injection');
 
       // Freeze buttons and highlight choices with rich styling
       const btnSafe = document.getElementById('btn-choice-safe');
@@ -13826,6 +14026,9 @@ function _legacySwitchMainView(viewName) {
 
     function advanceSafeInjectionQuestion() {
       siCurrentIdx++;
+      if (window.isSoloStudentSession && typeof syncSoloProgress === 'function' && siCurrentIdx < siCurrentCases.length) {
+        syncSoloProgress('safe-injection');
+      }
       if (siCurrentIdx < siCurrentCases.length) {
         renderSafeInjectionQuestion();
         const workspace = document.getElementById('si-workspace');
@@ -13846,6 +14049,27 @@ function _legacySwitchMainView(viewName) {
 
       const maxScore = siCurrentCases.length * 25;
       const pct = Math.round((siScore / maxScore) * 100);
+      const correctCases = siUserAnswers.filter(a => a.isCorrect).length;
+      if (window.isSoloStudentSession && typeof submitSoloAttempt === 'function') {
+        submitSoloAttempt({
+          score: siScore,
+          maxScore: maxScore,
+          percentage: pct,
+          durationSeconds: siTimerSeconds,
+          progressText: `${correctCases}/${siCurrentCases.length} حالات صحيحة (${pct}%)`,
+          details: { mode: siCurrentMode, correctCases, totalCases: siCurrentCases.length },
+          gameState: captureSoloGameState('safe-injection')
+        });
+      }
+      if (window.IPCUnified && typeof window.IPCUnified.recordCompletion === 'function') {
+        window.IPCUnified.recordCompletion('safe-injection', {
+          score: siScore,
+          maxScore: maxScore,
+          percentage: pct,
+          durationSeconds: siTimerSeconds,
+          progressText: `${correctCases}/${siCurrentCases.length} حالات صحيحة (${pct}%)`
+        });
+      }
 
       if (pct >= 75) {
         playSiAudio('cheer');
@@ -13987,6 +14211,12 @@ function _legacySwitchMainView(viewName) {
           </div>
 
           <!-- ACTIONS: PLAY AGAIN & PORTAL -->
+          ${window.isSoloStudentSession ? `
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-center border-2 border-emerald-300 shadow-lg" dir="rtl">
+              <div class="text-sm sm:text-base font-black">✅ تم حفظ وإرسال نتيجتك بنجاح إلى الأستاذ!</div>
+              <div class="text-xs text-emerald-100 mt-1">تم إغلاق هذا الرمز بعد التسليم ولا يمكن استخدامه لبدء محاولة جديدة.</div>
+            </div>
+          ` : `
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
             <button onclick="switchMainView('portal')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs sm:text-sm transition active:scale-95 border border-slate-300 cursor-pointer">
               ${t.returnPortalBtn}
@@ -13995,6 +14225,7 @@ function _legacySwitchMainView(viewName) {
               <span>${t.playAgainBtn}</span>
             </button>
           </div>
+          `}
 
         </div>
       `;
@@ -14046,6 +14277,12 @@ function _legacySwitchMainView(viewName) {
 
       // Allow trainer direct setup on localhost without student param
       if (isLocalhost && !isStudentParam) {
+        return true;
+      }
+
+      // 2b. Solo session links are controlled by their session token / direct mode,
+      // so do not block them with a strict daily clock mismatch.
+      if ((urlParams.has('soloSession') && urlParams.has('token')) || urlParams.get('soloMode') === 'direct') {
         return true;
       }
 
@@ -14118,8 +14355,11 @@ function _legacySwitchMainView(viewName) {
         const urlParams = new URLSearchParams(window.location.search);
         const hash = window.location.hash.toLowerCase();
 
+        const hasDirectSoloParams = (urlParams.get('soloMode') === 'direct');
+        const hasSoloParams = !!((urlParams.get('soloSession') && urlParams.get('token')) || hasDirectSoloParams);
+
         // 1. Strict Security: Default to Student Mode unless authenticated
-        const isTrainerAuthed = (sessionStorage.getItem('ipc_trainer_authed') === 'true');
+        const isTrainerAuthed = !hasSoloParams && (sessionStorage.getItem('ipc_trainer_authed') === 'true');
         if (!isTrainerAuthed) {
           applyStudentMode();
         } else {
@@ -14130,6 +14370,21 @@ function _legacySwitchMainView(viewName) {
         const isSessionDateValid = verifySessionDateLock();
         if (!isSessionDateValid) {
           return; // Halt further game execution if session link has expired!
+        }
+
+        // 1c. 🎯 SOLO INDIVIDUAL SESSION FLOW (Server LAN OR Standalone / GitHub Pages Direct)
+        if (hasSoloParams && typeof initSoloStudentEntry === 'function') {
+          const sId = urlParams.get('soloSession') || urlParams.get('session') || 'direct';
+          const tok = urlParams.get('token') || '';
+          initSoloStudentEntry(sId, tok, urlParams.get('view'), hasDirectSoloParams);
+          if (typeof setupTouchDragSystem === 'function') setupTouchDragSystem();
+          if (typeof initStage1Decks === 'function') initStage1Decks();
+          return;
+        }
+
+        // Start professor solo dashboard background polling when not in student mode
+        if (typeof startSoloProfessorPolling === 'function') {
+          startSoloProfessorPolling();
         }
 
         // 2. Detect target view (?view=puzzle, ?view=icebreaker, ?view=guardians, ?view=safe-injection, ?view=portal)
@@ -14231,6 +14486,2300 @@ function _legacySwitchMainView(viewName) {
     function switchIceBreakerSubTab() {}
     function renderIpcDefinitions() {}
 
+  </script>
+
+  <!-- =========================================================================
+       🎯 SOLO INDIVIDUAL PLAY SYSTEM: STYLES, MODALS, DASHBOARD & PRESENTATION
+       ========================================================================= -->
+  <style>
+    body.solo-student-mode .solo-hide-in-student,
+    body.solo-student-mode #universal-module-switcher,
+    body.solo-student-mode #mobile-nav-tabs,
+    body.solo-student-mode #left-nav-menu,
+    body.solo-student-mode #univ-btn-share,
+    body.solo-student-mode #univ-btn-solo,
+    body.solo-student-mode button[onclick*="switchMainView("] {
+      display: none !important;
+    }
+
+    @keyframes soloCardRevealPop {
+      0% { transform: scale(0.92) rotateX(18deg); opacity: 0.65; }
+      55% { transform: scale(1.04) rotateX(-4deg); opacity: 1; }
+      100% { transform: scale(1) rotateX(0deg); opacity: 1; }
+    }
+    .solo-card-revealed-anim {
+      animation: soloCardRevealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+
+  <!-- 🎯 PROFESSOR SOLO CONSOLE MODAL (SESSION SETUP + QR + LIVE RESULTS + ARCHIVE) -->
+  <div id="solo-trainer-modal" class="fixed inset-0 z-[150] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 hidden" dir="rtl" lang="ar">
+    <div class="bg-white border-2 border-indigo-400 rounded-3xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl relative max-h-[94dvh] flex flex-col gap-4 text-slate-900 overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-600 flex items-center justify-center text-2xl text-white shadow-lg">
+            🎯
+          </div>
+          <div>
+            <h2 class="text-base sm:text-xl font-black text-slate-900 leading-tight">وضع اللعب الفردي — لوحة الأستاذ</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-medium">إنشاء رموز QR فردية للطلاب • متابعة النتائج المباشرة • ترحيل وعرض النتائج</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="solo-server-status-pill" class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-[10px] font-black text-slate-600">جاري فحص الخادم...</span>
+          <button type="button" onclick="closeSoloSessionModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black flex items-center justify-center transition cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center gap-2 flex-wrap bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shrink-0">
+        <button type="button" id="solo-tab-btn-setup" onclick="switchSoloModalTab('setup')" class="flex-1 min-w-[140px] py-2 px-3 rounded-xl text-xs font-black bg-indigo-600 text-white shadow transition cursor-pointer">
+          📲 1. الجلسة ورموز الطلاب (QR)
+        </button>
+        <button type="button" id="solo-tab-btn-results" onclick="switchSoloModalTab('results')" class="flex-1 min-w-[140px] py-2 px-3 rounded-xl text-xs font-black text-slate-700 hover:bg-white transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>📊 2. النتائج المباشرة</span>
+          <span id="solo-tab-live-count" class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">0</span>
+        </button>
+        <button type="button" id="solo-tab-btn-archive" onclick="switchSoloModalTab('archive')" class="flex-1 min-w-[140px] py-2 px-3 rounded-xl text-xs font-black text-slate-700 hover:bg-white transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>📁 3. سجل الجلسات المرحّلة</span>
+          <span id="solo-tab-archive-count" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">0</span>
+        </button>
+      </div>
+
+      <!-- Body Scroll Area -->
+      <div class="flex-1 overflow-y-auto pr-1 space-y-4">
+        
+        <!-- Standalone / Offline Mode Notice (shown when server.ps1 is not running, e.g. GitHub Pages or file://) -->
+        <div id="solo-http-warning" class="hidden p-3.5 rounded-2xl bg-indigo-50 border-2 border-indigo-300 text-indigo-950 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+          <div>
+            🌐 <strong>الوضع المستقل نشط (يعمل بدون خادم محلي):</strong> يمكنك فتح جلسات فردية لجميع الألعاب ومشاركة رابط مباشر على <strong>GitHub Pages</strong> واستيراد رموز نتائج الطلاب (<code class="bg-indigo-200/70 px-1 py-0.5 rounded font-mono">IPC1-...</code>) هنا.
+            <span class="block text-[11px] font-medium text-indigo-800 mt-0.5">للمزامنة الفورية التلقائية عبر الواي فاي المحلي، شغّل <code class="bg-indigo-200/70 px-1 py-0.5 rounded">START_STUDENT_SERVER.bat</code>.</span>
+          </div>
+        </div>
+
+        <!-- TAB 1: SETUP & QR GENERATION -->
+        <div id="solo-tab-setup" class="space-y-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-4">
+              <label class="text-[11px] font-black text-slate-700 block mb-1">اختر اللعبة:</label>
+              <select id="solo-game-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900">
+                <option value="puzzle">🧩 اللغز 1: كسر سلسلة انتقال العدوى</option>
+                <option value="icebreaker">🧊 اللغز 2: كسر الجليد ومطابقة المفاهيم</option>
+                <option value="guardians">🛡️ اللغز 3: درع الوقاية (PPE Challenge)</option>
+                <option value="safe-injection">💉 اللغز 4: تحدّي الحقن الآمن</option>
+                <option value="bundle-challenge">📦 اللغز 5: أكمل الحزمة (HAI Bundle)</option>
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label class="text-[11px] font-black text-slate-700 block mb-1">عنوان الجلسة (اختياري):</label>
+              <input id="solo-session-title-input" type="text" placeholder="مثال: تدريب قسم الباطنة - الفترة الصباحية" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="text-[11px] font-black text-slate-700 block mb-1">عدد رموز الطلاب:</label>
+              <input id="solo-initial-count-input" type="number" min="1" max="50" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-black text-center text-slate-900" />
+            </div>
+            <div class="md:col-span-2">
+              <button type="button" onclick="createSoloSession()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-xs shadow transition active:scale-95 cursor-pointer">
+                🚀 فتح جلسة
+              </button>
+            </div>
+            <div class="md:col-span-12 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+              <span class="text-[11px] text-slate-600 font-bold">هل تريد تجربة اللعب الفردي فورًا بدون إنشاء رموز؟</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="copyDirectSoloLinkFromSetup()" class="px-3.5 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-black text-xs shadow transition active:scale-95 cursor-pointer">
+                  🔗 نسخ رابط مباشر للطلاب (GitHub Pages)
+                </button>
+                <button type="button" onclick="startSoloOnThisDevice()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs shadow transition active:scale-95 cursor-pointer">
+                  🎮 ابدأ اللعب الفردي الآن (هذا الجهاز)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Session Box -->
+          <div id="solo-active-session-box" class="hidden space-y-3">
+            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-950 to-slate-900 text-white border border-indigo-400/50 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-black text-indigo-300 uppercase">الجلسة النشطة الآن</div>
+                <div id="solo-active-title-label" class="text-sm sm:text-base font-black text-white">--</div>
+                <div id="solo-active-meta-label" class="text-[11px] text-indigo-200 mt-0.5">--</div>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="generateMoreSoloTokens(1)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition active:scale-95 cursor-pointer">
+                  ➕ رمز طالب جديد
+                </button>
+                <button type="button" onclick="generateMoreSoloTokens(5)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition active:scale-95 cursor-pointer">
+                  ➕ 5 رموز إضافية
+                </button>
+                <button type="button" onclick="printSoloQRCards()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition cursor-pointer">
+                  🖨️ طباعة بطاقات QR
+                </button>
+              </div>
+            </div>
+
+            <!-- Tokens / QR Grid -->
+            <div id="solo-tokens-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+
+          <div id="solo-no-session-empty" class="p-8 rounded-2xl border-2 border-dashed border-slate-300 text-center text-slate-500 text-xs sm:text-sm font-bold">
+            لم يتم فتح جلسة فردية بعد. اختر اللعبة بالأعلى واضغط «🚀 فتح جلسة» لإنشاء روابط ورموز QR فردية للطلاب.
+          </div>
+        </div>
+
+        <!-- TAB 2: LIVE RESULTS -->
+        <div id="solo-tab-results" class="hidden space-y-4">
+          <!-- KPIs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+              <div class="text-[10px] font-black text-slate-500">إجمالي الرموز</div>
+              <div id="solo-kpi-total" class="text-xl font-black text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+              <div class="text-[10px] font-black text-amber-700">قيد اللعب</div>
+              <div id="solo-kpi-progress" class="text-xl font-black text-amber-800 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-[10px] font-black text-emerald-700">تم التسليم</div>
+              <div id="solo-kpi-submitted" class="text-xl font-black text-emerald-800 mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-center">
+              <div class="text-[10px] font-black text-indigo-700">متوسط النقاط</div>
+              <div id="solo-kpi-avg" class="text-xl font-black text-indigo-900 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="openSoloPresentationFromActive()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs shadow transition active:scale-95 cursor-pointer flex items-center gap-1.5">
+                <span>🏆</span> <span>عرض النتائج للطلاب (ملء الشاشة)</span>
+              </button>
+              <button type="button" onclick="archiveCurrentSoloSession()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow transition active:scale-95 cursor-pointer flex items-center gap-1.5">
+                <span>📁</span> <span>ترحيل النتائج إلى سجل الجلسات</span>
+              </button>
+              <button type="button" onclick="exportSoloResultsCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer flex items-center gap-1.5">
+                <span>📥</span> <span>تصدير CSV</span>
+              </button>
+            </div>
+            <button type="button" onclick="refreshSoloSessionsFromServer(true)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">
+              🔄 تحديث الآن
+            </button>
+          </div>
+
+          <!-- Import Student Result Code (for GitHub Pages / Standalone Direct Solo Mode) -->
+          <div class="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="text-[11px] font-black text-indigo-900 shrink-0">📥 استيراد رمز نتيجة طالب:</div>
+            <input id="solo-import-code-input" type="text" placeholder="الصق رمز النتيجة الذي أرسله الطالب (يبدأ بـ IPC1-...)" dir="ltr"
+                   class="flex-1 px-3 py-2 rounded-xl bg-white border border-indigo-300 text-xs font-mono text-slate-800" />
+            <button type="button" onclick="importSoloResultCode()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs shadow transition active:scale-95 cursor-pointer shrink-0">
+              ➕ إضافة للنتائج
+            </button>
+          </div>
+
+          <!-- Results Table -->
+          <div class="rounded-2xl border border-slate-200 overflow-x-auto bg-white">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-slate-100 text-slate-700 font-black">
+                <tr>
+                  <th class="p-3">الرمز</th>
+                  <th class="p-3">اسم الطالب</th>
+                  <th class="p-3">اللعبة</th>
+                  <th class="p-3">النقاط</th>
+                  <th class="p-3">حالة المحاولة</th>
+                  <th class="p-3">آخر تحديث</th>
+                </tr>
+              </thead>
+              <tbody id="solo-results-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">لا توجد بيانات بعد</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: ARCHIVE -->
+        <div id="solo-tab-archive" class="hidden space-y-3">
+          <div id="solo-archive-list" class="space-y-3">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 📲 ZOOMED SINGLE STUDENT QR MODAL -->
+  <div id="solo-qr-zoom-modal" class="fixed inset-0 z-[160] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden" dir="rtl" lang="ar">
+    <div class="bg-white border-2 border-indigo-400 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 id="solo-zoom-label" class="text-lg font-black text-slate-900">طالب #1</h3>
+          <p id="solo-zoom-game" class="text-xs font-bold text-indigo-700">--</p>
+        </div>
+        <button type="button" onclick="document.getElementById('solo-qr-zoom-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black cursor-pointer">✕</button>
+      </div>
+      <div id="solo-zoom-qr-box" class="flex justify-center p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner"></div>
+      <div class="text-[11px] text-slate-500 font-bold">صالح لمحاولة واحدة فقط لهذا الطالب — يمكنه إكمالها إذا أعاد تحميل الصفحة من نفس الجهاز.</div>
+      <input id="solo-zoom-url-input" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-300 text-[11px] font-mono text-slate-700 text-left" dir="ltr" />
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="copySoloZoomUrl()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition cursor-pointer">📋 نسخ الرابط</button>
+        <button type="button" onclick="generateAndZoomNextStudent()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition cursor-pointer">➕ الطالب التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🏆 FULLSCREEN INTERACTIVE STUDENT RESULTS PRESENTATION -->
+  <div id="solo-presentation-overlay" class="fixed inset-0 z-[100000] bg-gradient-to-br from-[#020b1f] via-[#071c3d] to-[#021024] text-white flex flex-col justify-between p-4 sm:p-8 hidden select-none" dir="rtl" lang="ar">
+    <!-- Top Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-500/30 pb-4">
+      <div class="flex items-center gap-3">
+        <span class="w-12 h-12 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-2xl shadow-lg">🏆</span>
+        <div>
+          <h2 id="solo-pres-title" class="text-lg sm:text-2xl font-black text-white">عرض نتائج الطلاب</h2>
+          <p id="solo-pres-subtitle" class="text-xs sm:text-sm text-cyan-300 font-bold">--</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="solo-pres-counter" class="px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm font-black font-mono">1 / 1</span>
+        <button type="button" onclick="closeSoloPresentation()" class="px-4 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs sm:text-sm font-black transition cursor-pointer">
+          ✕ إنهاء العرض
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Interactive Card -->
+    <div class="flex-1 flex items-center justify-center py-4">
+      <div id="solo-pres-card" tabindex="0" role="button" onclick="revealCurrentSoloPresCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); revealCurrentSoloPresCard();}"
+           class="max-w-2xl w-full min-h-[340px] sm:min-h-[400px] rounded-[2rem] border-4 border-cyan-400/70 bg-gradient-to-br from-[#06224a] via-[#0a2f63] to-[#031630] p-6 sm:p-10 shadow-[0_0_70px_rgba(6,182,212,0.35)] flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 hover:scale-[1.01] relative overflow-hidden">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="flex items-center justify-between gap-3 border-t border-cyan-500/30 pt-4 max-w-3xl w-full mx-auto">
+      <button type="button" id="solo-pres-prev-btn" onclick="prevSoloPresCard()" class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-black text-sm sm:text-base border border-slate-600 transition active:scale-95 cursor-pointer flex items-center gap-2">
+        <span>◀</span> <span>السابق</span>
+      </button>
+
+      <button type="button" onclick="revealCurrentSoloPresCard(true)" class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition active:scale-95 cursor-pointer">
+        ✨ كشف البطاقة
+      </button>
+
+      <button type="button" id="solo-pres-next-btn" onclick="nextSoloPresCard()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 disabled:opacity-40 text-white font-black text-sm sm:text-base shadow-lg transition active:scale-95 cursor-pointer flex items-center gap-2">
+        <span>التالي</span> <span>▶</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 🎓 STUDENT SOLO ENTRY / RECEIPT / LOCKED OVERLAY -->
+  <div id="solo-student-overlay" class="fixed inset-0 z-[170] bg-gradient-to-br from-[#021124] via-[#042347] to-[#011122] text-white flex items-center justify-center p-4 hidden" dir="rtl" lang="ar">
+    <div id="solo-student-card" class="max-w-md w-full bg-[#031b36] border-2 border-cyan-400 rounded-3xl p-6 sm:p-7 shadow-[0_0_50px_rgba(6,182,212,0.35)] text-center space-y-4">
+      <!-- Dynamically populated -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 🎯 SOLO INDIVIDUAL PLAY ENGINE (DUAL-MODE: LAN SERVER + STANDALONE / GITHUB PAGES)
+    // =========================================================================
+    const SOLO_GAMES = {
+      'puzzle': { id: 'puzzle', icon: '🧩', titleAr: 'كسر سلسلة انتقال العدوى', titleEn: 'Chain of Infection', maxScore: 900 },
+      'icebreaker': { id: 'icebreaker', icon: '🧊', titleAr: 'كسر الجليد ومطابقة المفاهيم', titleEn: 'Match Definitions', maxScore: 350 },
+      'guardians': { id: 'guardians', icon: '🛡️', titleAr: 'درع الوقاية (PPE Challenge)', titleEn: 'PPE Challenge', maxScore: 100 },
+      'safe-injection': { id: 'safe-injection', icon: '💉', titleAr: 'تحدّي الحقن الآمن', titleEn: 'Safe Injection Challenge', maxScore: 100 },
+      'bundle-challenge': { id: 'bundle-challenge', icon: '📦', titleAr: 'أكمل الحزمة (HAI Bundle)', titleEn: 'HAI Bundle Challenge', maxScore: 100 }
+    };
+
+    const SOLO_LOCAL_DB_KEY = 'ipc_solo_local_db_v1';
+    const SOLO_ATTEMPT_PREFIX = 'ipc_solo_attempt_v1_';
+
+    window.isSoloStudentSession = false;
+    window.soloAssignedGameId = null;
+    window.soloStudentState = null;
+    window.__lastSoloResultCode = '';
+    let soloAttemptSubmitted = false;
+    let soloServerAvailable = false;
+    let soloServerChecked = false;
+    let soloServerLanOrigin = '';
+    let soloSessionsCache = [];
+    let soloArchivedCache = [];
+    let soloActiveSessionId = null;
+    let soloCurrentModalTab = 'setup';
+    let soloZoomCurrentToken = null;
+    let soloPollTimer = null;
+    let soloProgressSyncTimer = null;
+
+    function getSoloDeviceId() {
+      let id = localStorage.getItem('ipc_solo_device_id');
+      if (!id) {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          id = 'dev_' + window.crypto.randomUUID();
+        } else {
+          id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        }
+        localStorage.setItem('ipc_solo_device_id', id);
+      }
+      return id;
+    }
+
+    function genSoloRand(len = 10) {
+      let out = '';
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(Math.ceil(len / 2));
+        window.crypto.getRandomValues(arr);
+        out = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').slice(0, len);
+      } else {
+        out = (Date.now().toString(16) + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2)).slice(0, len);
+      }
+      return out;
+    }
+
+    // --- Local Standalone DB (for GitHub Pages / file:// / offline fallback) ---
+    function loadLocalSoloDb() {
+      try {
+        const raw = localStorage.getItem(SOLO_LOCAL_DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              activeSessionId: parsed.activeSessionId || null,
+              sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+              archivedSessions: Array.isArray(parsed.archivedSessions) ? parsed.archivedSessions : []
+            };
+          }
+        }
+      } catch (e) {}
+      return { activeSessionId: null, sessions: [], archivedSessions: [] };
+    }
+
+    function saveLocalSoloDb(db) {
+      try {
+        localStorage.setItem(SOLO_LOCAL_DB_KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function getSoloAttemptStorageKey(sessionId, token) {
+      const devId = getSoloDeviceId();
+      const scope = token ? `${sessionId}_${token}` : `${sessionId}_${devId}`;
+      return SOLO_ATTEMPT_PREFIX + scope;
+    }
+
+    function loadLocalSoloAttempt(sessionId, token) {
+      try {
+        const raw = localStorage.getItem(getSoloAttemptStorageKey(sessionId, token));
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalSoloAttempt(sessionId, token, attemptObj) {
+      try {
+        localStorage.setItem(getSoloAttemptStorageKey(sessionId, token), JSON.stringify(attemptObj));
+      } catch (e) {}
+    }
+
+    // --- Signed Portable Result Code (UTF-8 safe Base64url + checksum) ---
+    function soloChecksum(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).toUpperCase().padStart(6, '0').slice(-6);
+    }
+
+    function encodeSoloResultCode(payload) {
+      try {
+        const json = JSON.stringify(payload);
+        const utf8Bytes = new TextEncoder().encode(json);
+        let bin = '';
+        utf8Bytes.forEach(b => { bin += String.fromCharCode(b); });
+        const b64url = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const chk = soloChecksum(b64url + '|IPC_SOLO_V1');
+        return `IPC1-${b64url}-${chk}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeSoloResultCode(code) {
+      const clean = String(code || '').trim().replace(/\s+/g, '');
+      const m = clean.match(/^IPC1-([A-Za-z0-9\-_]+)-([A-Z0-9]+)$/i);
+      if (!m) return { ok: false, error: 'صيغة رمز النتيجة غير صحيحة (يجب أن يبدأ بـ IPC1-).' };
+      const b64url = m[1];
+      const chk = m[2].toUpperCase();
+      const expected = soloChecksum(b64url + '|IPC_SOLO_V1');
+      if (chk !== expected) return { ok: false, error: 'تعذر التحقق من سلامة الرمز — ربما تم نسخه بشكل غير مكتمل.' };
+      try {
+        let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        const data = JSON.parse(json);
+        if (!data || !data.g || !data.n) return { ok: false, error: 'بيانات النتيجة داخل الرمز غير مكتملة.' };
+        return { ok: true, data };
+      } catch (e) {
+        return { ok: false, error: 'فشل قراءة بيانات رمز النتيجة.' };
+      }
+    }
+
+    function updateSoloServerStatusUI() {
+      const pill = document.getElementById('solo-server-status-pill');
+      const warn = document.getElementById('solo-http-warning');
+      if (soloServerAvailable) {
+        if (pill) {
+          pill.className = 'px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-[10px] font-black text-emerald-800';
+          const addr = soloServerLanOrigin ? soloServerLanOrigin.replace(/^https?:\/\//, '') : 'LAN';
+          pill.textContent = `متصل بالخادم المحلي (${addr})`;
+        }
+        if (warn) warn.classList.add('hidden');
+      } else {
+        if (pill) {
+          pill.className = 'px-2.5 py-1 rounded-full bg-indigo-100 border border-indigo-300 text-[10px] font-black text-indigo-800';
+          pill.textContent = window.location.protocol.startsWith('http')
+            ? 'وضع مستقل (GitHub Pages / بدون خادم)'
+            : 'وضع مستقل (ملف محلي / بدون خادم)';
+        }
+        if (warn) warn.classList.remove('hidden');
+      }
+    }
+
+    async function fetchSoloServerInfo() {
+      if (!window.location.protocol.startsWith('http')) {
+        soloServerAvailable = false;
+        soloServerChecked = true;
+        updateSoloServerStatusUI();
+        return null;
+      }
+      try {
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 1800) : null;
+        const res = await fetch('/api/server-info', {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error('no_server');
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!ct.includes('json')) throw new Error('not_json');
+        const data = await res.json();
+        if (data && data.ok === true && data.lanOrigin) {
+          soloServerAvailable = true;
+          soloServerChecked = true;
+          soloServerLanOrigin = data.lanOrigin;
+          updateSoloServerStatusUI();
+          return data;
+        }
+        throw new Error('invalid_payload');
+      } catch (e) {
+        soloServerAvailable = false;
+        soloServerChecked = true;
+        updateSoloServerStatusUI();
+        return null;
+      }
+    }
+
+    function getSoloPublicBaseUrl() {
+      if (soloServerAvailable && soloServerLanOrigin) {
+        return soloServerLanOrigin + '/index.html';
+      }
+      if (window.location.protocol.startsWith('http')) {
+        let base = window.location.origin + window.location.pathname;
+        if (!base.endsWith('.html') && !base.endsWith('/')) base += '/index.html';
+        else if (base.endsWith('/')) base += 'index.html';
+        return base;
+      }
+      let saved = (localStorage.getItem('ipc_custom_host_url') || '').trim();
+      if (!saved) saved = (typeof DEFAULT_HOST_URL === 'string' ? DEFAULT_HOST_URL : 'https://hammamrjoup.github.io/IPC-Puzzles-student-/');
+      if (!saved.endsWith('.html') && !saved.endsWith('/')) saved += '/index.html';
+      else if (saved.endsWith('/')) saved += 'index.html';
+      return saved;
+    }
+
+    function buildSoloStudentUrl(sessionId, token, gameId, sessionTitle = '') {
+      const base = getSoloPublicBaseUrl();
+      const params = new URLSearchParams();
+      params.set('view', gameId || 'puzzle');
+      params.set('mode', 'student');
+      params.set('role', 'student');
+
+      if (soloServerAvailable) {
+        params.set('soloSession', sessionId);
+        if (token) params.set('token', token);
+      } else {
+        // Standalone / GitHub Pages direct solo link (works on ANY device with zero server)
+        params.set('soloMode', 'direct');
+        params.set('session', sessionId || 'direct');
+        if (token) params.set('token', token);
+        if (sessionTitle) params.set('title', sessionTitle);
+      }
+
+      const todayStr = typeof getTodayDateString === 'function' ? getTodayDateString() : '';
+      if (todayStr && typeof generateDateSignature === 'function') {
+        params.set('date', todayStr);
+        params.set('sig', generateDateSignature(todayStr));
+      }
+      return `${base}?${params.toString()}`;
+    }
+
+    function copyDirectSoloLinkFromSetup() {
+      const gameId = (document.getElementById('solo-game-select') || {}).value || 'puzzle';
+      const gameMeta = SOLO_GAMES[gameId] || SOLO_GAMES['puzzle'];
+      const titleInput = document.getElementById('solo-session-title-input');
+      const title = (titleInput && titleInput.value.trim()) ? titleInput.value.trim() : gameMeta.titleAr;
+      const active = getActiveSoloSessionObj();
+      const sid = (active && active.gameId === gameId) ? active.id : ('dir_' + Date.now().toString(36));
+
+      const base = (window.location.protocol.startsWith('http') && !soloServerAvailable)
+        ? getSoloPublicBaseUrl()
+        : getSoloPublicBaseUrl();
+
+      const params = new URLSearchParams();
+      params.set('view', gameId);
+      params.set('mode', 'student');
+      params.set('role', 'student');
+      params.set('soloMode', 'direct');
+      params.set('session', sid);
+      params.set('title', title);
+      const url = `${base.replace(/\/+$/, '').endsWith('.html') ? base.replace(/\/+$/, '') : base.replace(/\/+$/, '') + '/index.html'}?${params.toString()}`;
+      copyTextToClipboard(url);
+      showToast('🔗 تم نسخ الرابط المباشر', `يمكن للطلاب فتح لعبة «${gameMeta.titleAr}» من أي هاتف وإرسال رمز النتيجة إليك.`, 'emerald');
+    }
+
+    function startSoloOnThisDevice() {
+      const gameId = (document.getElementById('solo-game-select') || {}).value || 'puzzle';
+      const gameMeta = SOLO_GAMES[gameId] || SOLO_GAMES['puzzle'];
+      const titleInput = document.getElementById('solo-session-title-input');
+      const sessionTitle = (titleInput && titleInput.value.trim()) ? titleInput.value.trim() : `لعب فردي — ${gameMeta.titleAr}`;
+      const sessionId = 'local_' + Date.now().toString(36);
+      const token = 'ltok_' + genSoloRand(8);
+
+      closeSoloSessionModal();
+      window.isSoloStudentSession = true;
+      window.soloAssignedGameId = gameId;
+      window.soloIsDirectMode = true;
+      soloAttemptSubmitted = false;
+      window.__lastSoloResultCode = '';
+      document.body.classList.add('solo-student-mode');
+      applyStudentMode();
+
+      showSoloStudentNamePrompt(sessionId, token, getSoloDeviceId(), gameId, gameMeta.titleAr, sessionTitle, true);
+    }
+
+    function getActiveSoloSessionObj() {
+      if (!soloActiveSessionId && soloSessionsCache.length > 0) {
+        const active = soloSessionsCache.find(s => s.status === 'active');
+        if (active) soloActiveSessionId = active.id;
+      }
+      return soloSessionsCache.find(s => s.id === soloActiveSessionId) || null;
+    }
+
+    function updateSoloHeaderAndPortalSummary() {
+      const sess = getActiveSoloSessionObj();
+      const badge = document.getElementById('univ-solo-badge');
+      const liveCountTab = document.getElementById('solo-tab-live-count');
+      const archCountTab = document.getElementById('solo-tab-archive-count');
+      const portalPill = document.getElementById('portal-solo-live-pill');
+      const portalText = document.getElementById('portal-solo-summary-text');
+
+      const archCount = soloArchivedCache ? soloArchivedCache.length : 0;
+      if (archCountTab) archCountTab.textContent = String(archCount);
+
+      if (sess && sess.attempts) {
+        const total = sess.attempts.length;
+        const submitted = sess.attempts.filter(a => a.status === 'submitted').length;
+        const inProg = sess.attempts.filter(a => a.status === 'in_progress').length;
+        if (badge) {
+          badge.textContent = `${submitted}/${total}`;
+          badge.classList.remove('hidden');
+        }
+        if (liveCountTab) liveCountTab.textContent = `${submitted}/${total}`;
+        if (portalPill) portalPill.classList.remove('hidden');
+        if (portalText) {
+          const modeLabel = soloServerAvailable ? 'مزامنة مباشرة' : 'وضع مستقل';
+          portalText.textContent = `${sess.title || sess.gameTitle} (${modeLabel}) • تم التسليم: ${submitted} | قيد اللعب: ${inProg} | الإجمالي: ${total}`;
+        }
+      } else {
+        if (badge) badge.classList.add('hidden');
+        if (liveCountTab) liveCountTab.textContent = '0';
+        if (portalPill) portalPill.classList.add('hidden');
+        if (portalText) {
+          portalText.textContent = 'اختر «اللعب الفردي» بجانب أي لعبة لفتح جلسة أو اللعب فورًا أو مشاركة رابط مباشر للطلاب.';
+        }
+      }
+    }
+
+    function syncCacheFromLocalDb() {
+      const db = loadLocalSoloDb();
+      soloSessionsCache = db.sessions;
+      soloArchivedCache = db.archivedSessions;
+      soloActiveSessionId = db.activeSessionId;
+      updateSoloHeaderAndPortalSummary();
+      const modal = document.getElementById('solo-trainer-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        renderSoloTrainerModalContent();
+      }
+    }
+
+    async function refreshSoloSessionsFromServer(showNotice = false) {
+      if (!soloServerChecked) {
+        await fetchSoloServerInfo();
+      }
+      if (!soloServerAvailable) {
+        syncCacheFromLocalDb();
+        if (showNotice) showToast('🔄 تم التحديث', 'تم تحديث بيانات الجلسة الفردية المحلية.', 'cyan');
+        return;
+      }
+      try {
+        const res = await fetch('/api/solo/sessions', { cache: 'no-store' });
+        if (!res.ok) throw new Error('server_err');
+        const data = await res.json();
+        if (data && data.ok) {
+          soloSessionsCache = Array.isArray(data.sessions) ? data.sessions : [];
+          soloArchivedCache = Array.isArray(data.archivedSessions) ? data.archivedSessions : [];
+          soloActiveSessionId = data.activeSessionId || null;
+          updateSoloHeaderAndPortalSummary();
+          const modal = document.getElementById('solo-trainer-modal');
+          if (modal && !modal.classList.contains('hidden')) {
+            renderSoloTrainerModalContent();
+          }
+          if (showNotice) showToast('🔄 تم التحديث', 'تم تحديث بيانات الجلسة الفردية والنتائج.', 'cyan');
+        }
+      } catch (e) {
+        soloServerAvailable = false;
+        updateSoloServerStatusUI();
+        syncCacheFromLocalDb();
+      }
+    }
+
+    function startSoloProfessorPolling() {
+      if (window.isSoloStudentSession) return;
+      const urlP = new URLSearchParams(window.location.search);
+      if (urlP.get('mode') === 'student' || urlP.has('soloSession') || urlP.get('soloMode') === 'direct') return;
+
+      fetchSoloServerInfo().then(() => {
+        refreshSoloSessionsFromServer(false);
+        if (soloPollTimer) clearInterval(soloPollTimer);
+        if (soloServerAvailable) {
+          soloPollTimer = setInterval(() => {
+            if (!window.isSoloStudentSession && soloServerAvailable) {
+              refreshSoloSessionsFromServer(false);
+            }
+          }, 2500);
+        }
+      });
+    }
+
+    async function openSoloSessionModal(preselectGameId = null, initialTab = 'setup') {
+      const modal = document.getElementById('solo-trainer-modal');
+      if (!modal) return;
+
+      if (preselectGameId && SOLO_GAMES[preselectGameId]) {
+        const sel = document.getElementById('solo-game-select');
+        if (sel) sel.value = preselectGameId;
+      }
+
+      modal.classList.remove('hidden');
+      switchSoloModalTab(initialTab);
+      await fetchSoloServerInfo();
+      await refreshSoloSessionsFromServer(false);
+    }
+
+    function closeSoloSessionModal() {
+      const modal = document.getElementById('solo-trainer-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchSoloModalTab(tab) {
+      soloCurrentModalTab = tab;
+      ['setup', 'results', 'archive'].forEach(k => {
+        const pane = document.getElementById(`solo-tab-${k}`);
+        const btn = document.getElementById(`solo-tab-btn-${k}`);
+        if (pane) pane.classList.toggle('hidden', k !== tab);
+        if (btn) {
+          btn.className = (k === tab)
+            ? 'flex-1 min-w-[140px] py-2 px-3 rounded-xl text-xs font-black bg-indigo-600 text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5'
+            : 'flex-1 min-w-[140px] py-2 px-3 rounded-xl text-xs font-black text-slate-700 hover:bg-white transition cursor-pointer flex items-center justify-center gap-1.5';
+        }
+      });
+      renderSoloTrainerModalContent();
+    }
+
+    async function createSoloSession() {
+      const gameId = (document.getElementById('solo-game-select') || {}).value || 'puzzle';
+      const gameMeta = SOLO_GAMES[gameId] || SOLO_GAMES['puzzle'];
+      const titleInput = document.getElementById('solo-session-title-input');
+      const countInput = document.getElementById('solo-initial-count-input');
+      const title = (titleInput && titleInput.value.trim()) ? titleInput.value.trim() : `${gameMeta.titleAr}`;
+      const count = Math.max(1, Math.min(50, parseInt(countInput ? countInput.value : '5', 10) || 5));
+
+      if (!soloServerChecked) await fetchSoloServerInfo();
+
+      if (soloServerAvailable) {
+        try {
+          const res = await fetch('/api/solo/session/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gameId, gameTitle: gameMeta.titleAr, title, count })
+          });
+          const data = await res.json();
+          if (data && data.ok && data.session) {
+            soloActiveSessionId = data.session.id;
+            await refreshSoloSessionsFromServer(false);
+            showToast('🚀 تم فتح الجلسة الفردية', `تم إنشاء ${count} رمز QR فردي للعبة ${gameMeta.titleAr}.`, 'emerald');
+            return;
+          }
+        } catch (e) {
+          soloServerAvailable = false;
+          updateSoloServerStatusUI();
+        }
+      }
+
+      // Standalone / GitHub Pages local session creation
+      const db = loadLocalSoloDb();
+      const now = new Date().toISOString();
+      const sid = 'solo_' + Date.now().toString(36) + '_' + genSoloRand(6);
+      const attempts = [];
+      for (let i = 1; i <= count; i++) {
+        attempts.push({
+          token: 'tok_' + genSoloRand(12),
+          label: `طالب #${i}`,
+          status: 'unused',
+          studentName: '',
+          gameId,
+          gameTitle: gameMeta.titleAr,
+          score: 0,
+          maxScore: gameMeta.maxScore || 100,
+          percentage: 0,
+          progressText: '',
+          durationSeconds: 0,
+          createdAt: now,
+          startedAt: null,
+          updatedAt: null,
+          submittedAt: null,
+          details: null
+        });
+      }
+      const newSess = {
+        id: sid,
+        gameId,
+        gameTitle: gameMeta.titleAr,
+        title,
+        status: 'active',
+        createdAt: now,
+        archivedAt: null,
+        attempts
+      };
+      db.sessions.unshift(newSess);
+      db.activeSessionId = sid;
+      saveLocalSoloDb(db);
+      syncCacheFromLocalDb();
+      showToast('🚀 تم فتح الجلسة (وضع مستقل)', `تم إنشاء ${count} رابط ورمز QR للعبة ${gameMeta.titleAr}. يمكنك مشاركة الروابط أو اللعب فورًا على هذا الجهاز.`, 'emerald');
+    }
+
+    async function generateMoreSoloTokens(count = 1) {
+      const sess = getActiveSoloSessionObj();
+      if (!sess) return [];
+
+      if (soloServerAvailable) {
+        try {
+          const res = await fetch('/api/solo/tokens/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: sess.id, count })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            await refreshSoloSessionsFromServer(false);
+            showToast('✅ تم إنشاء رموز جديدة', `أُضيف ${count} رمز طالب جديد للجلسة.`, 'emerald');
+            return data.tokens || [];
+          }
+        } catch (e) {}
+      }
+
+      const db = loadLocalSoloDb();
+      const target = db.sessions.find(s => s.id === sess.id);
+      if (!target) return [];
+      const created = [];
+      const existing = target.attempts.length;
+      const now = new Date().toISOString();
+      for (let i = 1; i <= count; i++) {
+        const att = {
+          token: 'tok_' + genSoloRand(12),
+          label: `طالب #${existing + i}`,
+          status: 'unused',
+          studentName: '',
+          gameId: target.gameId,
+          gameTitle: target.gameTitle,
+          score: 0,
+          maxScore: (SOLO_GAMES[target.gameId] && SOLO_GAMES[target.gameId].maxScore) || 100,
+          percentage: 0,
+          progressText: '',
+          durationSeconds: 0,
+          createdAt: now,
+          startedAt: null,
+          updatedAt: null,
+          submittedAt: null,
+          details: null
+        };
+        target.attempts.push(att);
+        created.push(att);
+      }
+      saveLocalSoloDb(db);
+      syncCacheFromLocalDb();
+      showToast('✅ تم إنشاء رموز جديدة', `أُضيف ${count} رمز طالب جديد للجلسة.`, 'emerald');
+      return created;
+    }
+
+    async function importSoloResultCode() {
+      const input = document.getElementById('solo-import-code-input');
+      if (!input) return;
+      const raw = input.value.trim();
+      if (!raw) {
+        showToast('ℹ️ الصق الرمز أولاً', 'يرجى لصق رمز نتيجة الطالب الذي يبدأ بـ IPC1-.', 'amber');
+        return;
+      }
+      const parsed = decodeSoloResultCode(raw);
+      if (!parsed.ok) {
+        showToast('⚠️ رمز غير صالح', parsed.error, 'red');
+        return;
+      }
+      const d = parsed.data;
+      const gameId = SOLO_GAMES[d.g] ? d.g : 'puzzle';
+      const gameMeta = SOLO_GAMES[gameId];
+      const now = new Date().toISOString();
+
+      // Always store in local standalone DB (and if server is online, display immediately too)
+      const db = loadLocalSoloDb();
+      let target = db.sessions.find(s => s.id === db.activeSessionId && s.status === 'active');
+      if (!target) {
+        const newSid = 'imp_' + Date.now().toString(36);
+        target = {
+          id: newSid,
+          gameId,
+          gameTitle: gameMeta.titleAr,
+          title: `نتائج الطلاب المستوردة — ${gameMeta.titleAr}`,
+          status: 'active',
+          createdAt: now,
+          archivedAt: null,
+          attempts: []
+        };
+        db.sessions.unshift(target);
+        db.activeSessionId = newSid;
+      }
+
+      const uniqueTok = d.t || ('imp_' + genSoloRand(10));
+      const dupIdx = target.attempts.findIndex(a => a.token === uniqueTok);
+      const record = {
+        token: uniqueTok,
+        label: dupIdx >= 0 ? target.attempts[dupIdx].label : `طالب #${target.attempts.length + 1}`,
+        status: 'submitted',
+        studentName: String(d.n).slice(0, 60),
+        gameId,
+        gameTitle: gameMeta.titleAr,
+        score: Number(d.sc) || 0,
+        maxScore: Number(d.ms) || gameMeta.maxScore || 100,
+        percentage: Number(d.pc) || 0,
+        progressText: String(d.pt || ''),
+        durationSeconds: Number(d.du) || 0,
+        createdAt: now,
+        startedAt: now,
+        updatedAt: now,
+        submittedAt: d.ts || now,
+        details: { importedFromCode: true }
+      };
+
+      if (dupIdx >= 0) target.attempts[dupIdx] = record;
+      else target.attempts.push(record);
+      saveLocalSoloDb(db);
+
+      // If LAN server is running and has this session, ignore gracefully; show merged view
+      if (soloServerAvailable) {
+        const activeSrv = getActiveSoloSessionObj();
+        if (activeSrv) {
+          const ex = (activeSrv.attempts || []).findIndex(a => a.token === uniqueTok);
+          if (ex >= 0) activeSrv.attempts[ex] = record;
+          else activeSrv.attempts.push(record);
+          updateSoloHeaderAndPortalSummary();
+          renderSoloTrainerModalContent();
+        } else {
+          syncCacheFromLocalDb();
+        }
+      } else {
+        syncCacheFromLocalDb();
+      }
+
+      input.value = '';
+      showToast('✅ تم استيراد نتيجة الطالب', `أُضيفت نتيجة «${record.studentName}» (${record.score}/${record.maxScore}) بنجاح.`, 'emerald');
+    }
+
+    function formatSoloStatusBadge(status) {
+      if (status === 'submitted') {
+        return '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">✅ تم التسليم</span>';
+      }
+      if (status === 'in_progress') {
+        return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-black animate-pulse">🎮 قيد اللعب</span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-[10px] font-black">⏳ لم يبدأ</span>';
+    }
+
+    function renderMiniQRCode(el, url) {
+      if (!el) return;
+      el.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(el, { text: url, width: 72, height: 72, colorDark: '#021329', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+          return;
+        } catch (e) {}
+      }
+      const img = document.createElement('img');
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(url)}&bgcolor=ffffff&color=021329&margin=1`;
+      img.alt = 'QR';
+      img.className = 'w-[72px] h-[72px] object-contain';
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = `https://quickchart.io/qr?text=${encodeURIComponent(url)}&size=96&ecLevel=L`;
+      };
+      el.appendChild(img);
+    }
+
+    function launchTokenOnThisDevice(token) {
+      const sess = getActiveSoloSessionObj();
+      if (!sess) return;
+      const att = (sess.attempts || []).find(a => a.token === token);
+      if (!att) return;
+      closeSoloSessionModal();
+      window.isSoloStudentSession = true;
+      window.soloAssignedGameId = sess.gameId;
+      window.soloIsDirectMode = !soloServerAvailable;
+      soloAttemptSubmitted = false;
+      window.__lastSoloResultCode = '';
+      document.body.classList.add('solo-student-mode');
+      applyStudentMode();
+
+      if (soloServerAvailable) {
+        initSoloStudentEntry(sess.id, att.token, sess.gameId, false);
+      } else {
+        showSoloStudentNamePrompt(sess.id, att.token, getSoloDeviceId(), sess.gameId, sess.gameTitle, sess.title, true);
+      }
+    }
+
+    function renderSoloTrainerModalContent() {
+      const sess = getActiveSoloSessionObj();
+
+      // 1. Setup / Tokens Grid
+      const activeBox = document.getElementById('solo-active-session-box');
+      const emptyBox = document.getElementById('solo-no-session-empty');
+      if (activeBox && emptyBox) {
+        if (!sess) {
+          activeBox.classList.add('hidden');
+          emptyBox.classList.remove('hidden');
+        } else {
+          activeBox.classList.remove('hidden');
+          emptyBox.classList.add('hidden');
+          const tLbl = document.getElementById('solo-active-title-label');
+          const mLbl = document.getElementById('solo-active-meta-label');
+          const gMeta = SOLO_GAMES[sess.gameId] || { icon: '🎮', titleAr: sess.gameTitle };
+          if (tLbl) tLbl.textContent = `${gMeta.icon} ${sess.title || sess.gameTitle}`;
+          const modeTag = soloServerAvailable ? 'مزامنة مباشرة عبر الواي فاي' : 'وضع مستقل (GitHub Pages / محلي)';
+          if (mLbl) mLbl.textContent = `${modeTag} • معرّف الجلسة: ${sess.id} • عدد الرموز: ${sess.attempts ? sess.attempts.length : 0}`;
+
+          const grid = document.getElementById('solo-tokens-grid');
+          if (grid && sess.attempts) {
+            grid.innerHTML = '';
+            sess.attempts.forEach(att => {
+              const url = buildSoloStudentUrl(sess.id, att.token, sess.gameId, sess.title || sess.gameTitle);
+              const card = document.createElement('div');
+              card.className = 'p-3 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col gap-2';
+              const qrId = `solo-mini-qr-${att.token}`;
+              card.innerHTML = `
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-black text-slate-900">${escapeHtmlSolo(att.label || 'طالب')}</span>
+                  ${formatSoloStatusBadge(att.status)}
+                </div>
+                ${att.studentName ? `<div class="text-xs font-black text-indigo-700">👤 ${escapeHtmlSolo(att.studentName)}</div>` : '<div class="text-[11px] text-slate-400">بانتظار دخول الطالب...</div>'}
+                <div class="flex items-center gap-2.5">
+                  <div id="${qrId}" class="w-20 h-20 p-1 rounded-xl border border-slate-200 bg-white shrink-0 flex items-center justify-center overflow-hidden"></div>
+                  <div class="flex-1 flex flex-col gap-1 min-w-0">
+                    <button type="button" onclick="openZoomSoloQR('${att.token}')" class="w-full py-1 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-black cursor-pointer">🔍 تكبير QR</button>
+                    <button type="button" onclick="copyTextToClipboard('${url.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" class="w-full py-1 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold cursor-pointer">📋 نسخ الرابط</button>
+                    ${att.status !== 'submitted' ? `<button type="button" onclick="launchTokenOnThisDevice('${att.token}')" class="w-full py-1 px-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black cursor-pointer">▶ تشغيل هنا</button>` : ''}
+                  </div>
+                </div>
+              `;
+              grid.appendChild(card);
+              renderMiniQRCode(document.getElementById(qrId), url);
+            });
+          }
+        }
+      }
+
+      // 2. Live Results Table & KPIs
+      const tbody = document.getElementById('solo-results-tbody');
+      const kpiTotal = document.getElementById('solo-kpi-total');
+      const kpiProg = document.getElementById('solo-kpi-progress');
+      const kpiSub = document.getElementById('solo-kpi-submitted');
+      const kpiAvg = document.getElementById('solo-kpi-avg');
+
+      if (sess && sess.attempts) {
+        const atts = sess.attempts;
+        const submitted = atts.filter(a => a.status === 'submitted');
+        const inProg = atts.filter(a => a.status === 'in_progress');
+        const avg = submitted.length ? Math.round(submitted.reduce((acc, x) => acc + (Number(x.score) || 0), 0) / submitted.length) : 0;
+
+        if (kpiTotal) kpiTotal.textContent = String(atts.length);
+        if (kpiProg) kpiProg.textContent = String(inProg.length);
+        if (kpiSub) kpiSub.textContent = String(submitted.length);
+        if (kpiAvg) kpiAvg.textContent = String(avg);
+
+        if (tbody) {
+          const ordered = [...atts].sort((a, b) => {
+            const rank = { submitted: 0, in_progress: 1, unused: 2 };
+            if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+            return (Number(b.score) || 0) - (Number(a.score) || 0);
+          });
+          tbody.innerHTML = ordered.map(att => {
+            const gMeta = SOLO_GAMES[att.gameId || sess.gameId] || { icon: '🎮', titleAr: sess.gameTitle };
+            const scoreStr = att.status === 'unused' ? '—' : `${att.score || 0}${att.maxScore ? ' / ' + att.maxScore : ''} ${att.percentage ? `(${att.percentage}%)` : ''}`;
+            const timeStr = att.submittedAt ? formatSoloLocalTime(att.submittedAt) : (att.updatedAt ? formatSoloLocalTime(att.updatedAt) : '—');
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-slate-600 whitespace-nowrap">${escapeHtmlSolo(att.label || '')}</td>
+                <td class="p-3 font-black text-slate-900">${att.studentName ? escapeHtmlSolo(att.studentName) : '<span class="text-slate-400 font-normal">بانتظار الدخول</span>'}</td>
+                <td class="p-3 font-bold text-slate-700">${gMeta.icon} ${escapeHtmlSolo(gMeta.titleAr)}</td>
+                <td class="p-3 font-black text-indigo-800 whitespace-nowrap">${scoreStr}${att.progressText ? `<div class="text-[10px] text-slate-500 font-medium">${escapeHtmlSolo(att.progressText)}</div>` : ''}</td>
+                <td class="p-3 whitespace-nowrap">${formatSoloStatusBadge(att.status)}</td>
+                <td class="p-3 text-[11px] text-slate-500 whitespace-nowrap">${timeStr}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } else {
+        if (kpiTotal) kpiTotal.textContent = '0';
+        if (kpiProg) kpiProg.textContent = '0';
+        if (kpiSub) kpiSub.textContent = '0';
+        if (kpiAvg) kpiAvg.textContent = '0';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">لا توجد جلسة فردية نشطة حاليًا. افتح جلسة من التبويب الأول أو استورد رمز نتيجة طالب بالأعلى.</td></tr>';
+      }
+
+      // 3. Archive List
+      const archContainer = document.getElementById('solo-archive-list');
+      if (archContainer) {
+        if (!soloArchivedCache || soloArchivedCache.length === 0) {
+          archContainer.innerHTML = '<div class="p-8 rounded-2xl border-2 border-dashed border-slate-300 text-center text-slate-400 text-xs font-bold">لا توجد جلسات مرحّلة في السجل بعد.</div>';
+        } else {
+          archContainer.innerHTML = soloArchivedCache.map(rec => {
+            const gMeta = SOLO_GAMES[rec.gameId] || { icon: '🎮', titleAr: rec.gameTitle };
+            return `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-black text-slate-900">${gMeta.icon} ${escapeHtmlSolo(rec.title || rec.gameTitle)}</div>
+                    <div class="text-[11px] text-slate-500">تاريخ الترحيل: ${formatSoloLocalTime(rec.archivedAt)} • تم التسليم: ${rec.submittedCount}/${rec.totalTokens} • المتوسط: ${rec.averageScore}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <button type="button" onclick="openSoloPresentationFromArchive('${rec.archiveId}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">🏆 عرض للطلاب</button>
+                    <button type="button" onclick="exportArchivedSoloCSV('${rec.archiveId}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs cursor-pointer">📥 CSV</button>
+                    <button type="button" onclick="toggleArchiveDetails('${rec.archiveId}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer">👁️ التفاصيل</button>
+                    <button type="button" onclick="deleteArchivedSoloSession('${rec.archiveId}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs cursor-pointer">🗑️</button>
+                  </div>
+                </div>
+                <div id="arch-details-${rec.archiveId}" class="hidden rounded-xl border border-slate-200 bg-white overflow-x-auto">
+                  <table class="w-full text-right text-xs">
+                    <thead class="bg-slate-100 text-slate-700 font-black">
+                      <tr><th class="p-2">الطالب</th><th class="p-2">النقاط</th><th class="p-2">الحالة</th><th class="p-2">التفاصيل</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${(rec.attempts || []).map(a => `
+                        <tr>
+                          <td class="p-2 font-bold text-slate-900">${a.studentName ? escapeHtmlSolo(a.studentName) : escapeHtmlSolo(a.label || '—')}</td>
+                          <td class="p-2 font-black text-indigo-800">${a.status === 'unused' ? '—' : `${a.score || 0}${a.maxScore ? '/' + a.maxScore : ''}`}</td>
+                          <td class="p-2">${formatSoloStatusBadge(a.status)}</td>
+                          <td class="p-2 text-[11px] text-slate-500">${escapeHtmlSolo(a.progressText || '')}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function toggleArchiveDetails(archId) {
+      const el = document.getElementById(`arch-details-${archId}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function openZoomSoloQR(token) {
+      const sess = getActiveSoloSessionObj();
+      if (!sess) return;
+      const att = (sess.attempts || []).find(a => a.token === token);
+      if (!att) return;
+      soloZoomCurrentToken = token;
+      const url = buildSoloStudentUrl(sess.id, att.token, sess.gameId, sess.title || sess.gameTitle);
+      const gMeta = SOLO_GAMES[sess.gameId] || { icon: '🎮', titleAr: sess.gameTitle };
+
+      document.getElementById('solo-zoom-label').textContent = att.studentName ? `${att.label} — ${att.studentName}` : (att.label || 'بطاقة طالب');
+      document.getElementById('solo-zoom-game').textContent = `${gMeta.icon} ${gMeta.titleAr}`;
+      document.getElementById('solo-zoom-url-input').value = url;
+
+      const box = document.getElementById('solo-zoom-qr-box');
+      if (box) renderQRCode(box, url);
+      document.getElementById('solo-qr-zoom-modal').classList.remove('hidden');
+    }
+
+    function copySoloZoomUrl() {
+      const inp = document.getElementById('solo-zoom-url-input');
+      if (inp) copyTextToClipboard(inp.value);
+    }
+
+    async function generateAndZoomNextStudent() {
+      const sess = getActiveSoloSessionObj();
+      if (!sess) return;
+      const nextUnused = (sess.attempts || []).find(a => a.status === 'unused' && a.token !== soloZoomCurrentToken);
+      if (nextUnused) {
+        openZoomSoloQR(nextUnused.token);
+        return;
+      }
+      const created = await generateMoreSoloTokens(1);
+      if (created && created[0]) {
+        openZoomSoloQR(created[0].token);
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('📋 تم النسخ', 'تم النسخ إلى الحافظة بنجاح.', 'emerald')).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('📋 تم النسخ', 'تم النسخ إلى الحافظة بنجاح.', 'emerald');
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('📋 تم النسخ', 'تم النسخ إلى الحافظة بنجاح.', 'emerald');
+      }
+    }
+
+    function printSoloQRCards() {
+      const sess = getActiveSoloSessionObj();
+      if (!sess || !sess.attempts || sess.attempts.length === 0) return;
+      const gMeta = SOLO_GAMES[sess.gameId] || { titleAr: sess.gameTitle };
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) return;
+      const cardsHtml = sess.attempts.map(att => {
+        const url = buildSoloStudentUrl(sess.id, att.token, sess.gameId, sess.title || sess.gameTitle);
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
+        const canvasEl = document.querySelector(`#solo-mini-qr-${att.token} canvas`);
+        const imgSrc = canvasEl ? canvasEl.toDataURL('image/png') : qrSrc;
+        return `
+          <div style="border:2px solid #cbd5e1;border-radius:16px;padding:12px;text-align:center;page-break-inside:avoid;">
+            <div style="font-weight:900;font-size:15px;margin-bottom:4px;">${escapeHtmlSolo(att.label)}</div>
+            <div style="font-size:11px;color:#475569;margin-bottom:8px;">${escapeHtmlSolo(gMeta.titleAr)}</div>
+            <img src="${imgSrc}" style="width:140px;height:140px;margin:0 auto;display:block;" />
+            <div style="font-size:9px;color:#64748b;margin-top:6px;word-break:break-all;">${escapeHtmlSolo(att.token)}</div>
+          </div>
+        `;
+      }).join('');
+      win.document.write(`<html dir="rtl" lang="ar"><head><title>بطاقات QR للطلاب</title></head><body style="font-family:Segoe UI,Tahoma,sans-serif;padding:20px;"><h2 style="text-align:center;">${escapeHtmlSolo(sess.title || gMeta.titleAr)}</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">${cardsHtml}</div><script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+      win.document.close();
+    }
+
+    async function archiveCurrentSoloSession() {
+      const sess = getActiveSoloSessionObj();
+      if (!sess) {
+        showToast('ℹ️ لا توجد جلسة نشطة', 'افتح جلسة فردية أولاً.', 'amber');
+        return;
+      }
+      const inProgCount = (sess.attempts || []).filter(a => a.status === 'in_progress').length;
+      const msg = inProgCount > 0
+        ? `يوجد ${inProgCount} طالب قيد اللعب حاليًا. هل تريد ترحيل النتائج إلى سجل الجلسات وإغلاق الجلسة الحالية؟`
+        : 'هل تريد ترحيل نتائج الجلسة الحالية إلى سجل الجلسات وإغلاقها؟';
+      if (!confirm(msg)) return;
+
+      if (soloServerAvailable) {
+        try {
+          const res = await fetch('/api/solo/session/archive', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: sess.id, closeAfterArchive: true })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            soloActiveSessionId = data.activeSessionId || null;
+            soloArchivedCache = Array.isArray(data.archivedSessions) ? data.archivedSessions : soloArchivedCache;
+            await refreshSoloSessionsFromServer(false);
+            switchSoloModalTab('archive');
+            showToast('📁 تم ترحيل النتائج بنجاح', 'تم حفظ الجلسة في سجل الجلسات للرجوع إليها لاحقًا.', 'emerald');
+            return;
+          }
+        } catch (e) {
+          showToast('❌ فشل الترحيل', 'تعذر الاتصال بالخادم.', 'red');
+          return;
+        }
+      }
+
+      // Standalone local archive
+      const db = loadLocalSoloDb();
+      const target = db.sessions.find(s => s.id === sess.id);
+      if (!target) return;
+      const submitted = (target.attempts || []).filter(a => a.status === 'submitted');
+      const avg = submitted.length ? Math.round((submitted.reduce((acc, x) => acc + (Number(x.score) || 0), 0) / submitted.length) * 10) / 10 : 0;
+      const now = new Date().toISOString();
+      const archiveRecord = {
+        archiveId: 'arch_' + Date.now().toString(36) + '_' + genSoloRand(4),
+        sessionId: target.id,
+        gameId: target.gameId,
+        gameTitle: target.gameTitle,
+        title: target.title,
+        createdAt: target.createdAt,
+        archivedAt: now,
+        totalTokens: target.attempts.length,
+        submittedCount: submitted.length,
+        averageScore: avg,
+        attempts: target.attempts
+      };
+      db.archivedSessions.unshift(archiveRecord);
+      target.status = 'archived';
+      target.archivedAt = now;
+      if (db.activeSessionId === target.id) db.activeSessionId = null;
+      saveLocalSoloDb(db);
+      syncCacheFromLocalDb();
+      switchSoloModalTab('archive');
+      showToast('📁 تم ترحيل النتائج بنجاح', 'تم حفظ الجلسة في سجل الجلسات المحلي.', 'emerald');
+    }
+
+    async function deleteArchivedSoloSession(archiveId) {
+      if (!confirm('هل تريد حذف هذا السجل المؤرشف نهائيًا؟')) return;
+      if (soloServerAvailable) {
+        try {
+          const res = await fetch('/api/solo/session/delete-archive', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ archiveId })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            soloArchivedCache = data.archivedSessions || [];
+            renderSoloTrainerModalContent();
+            updateSoloHeaderAndPortalSummary();
+            return;
+          }
+        } catch (e) {}
+      }
+      const db = loadLocalSoloDb();
+      db.archivedSessions = db.archivedSessions.filter(r => r.archiveId !== archiveId);
+      saveLocalSoloDb(db);
+      syncCacheFromLocalDb();
+    }
+
+    function exportSoloResultsCSV(customSess = null) {
+      const sess = customSess || getActiveSoloSessionObj();
+      if (!sess || !sess.attempts) return;
+      const rows = [['الرمز', 'اسم الطالب', 'اللعبة', 'النقاط', 'الحد الأقصى', 'النسبة %', 'الحالة', 'التفاصيل', 'وقت التسليم']];
+      sess.attempts.forEach(a => {
+        rows.push([
+          a.label || a.token,
+          a.studentName || '',
+          a.gameTitle || sess.gameTitle || sess.gameId,
+          a.score || 0,
+          a.maxScore || 0,
+          a.percentage || 0,
+          a.status,
+          a.progressText || '',
+          a.submittedAt || a.updatedAt || ''
+        ]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `solo_results_${sess.gameId}_${Date.now()}.csv`;
+      link.click();
+    }
+
+    function exportArchivedSoloCSV(archiveId) {
+      const rec = soloArchivedCache.find(r => r.archiveId === archiveId);
+      if (rec) exportSoloResultsCSV(rec);
+    }
+
+    // =========================================================================
+    // 🏆 FULLSCREEN RESULTS PRESENTATION FOR STUDENTS
+    // =========================================================================
+    let soloPresList = [];
+    let soloPresTitle = '';
+    let soloPresSubtitle = '';
+    let soloPresIndex = 0;
+    let soloPresRevealed = new Set();
+
+    function openSoloPresentationFromActive() {
+      const sess = getActiveSoloSessionObj();
+      if (!sess) {
+        showToast('⚠️ لا توجد جلسة نشطة', 'افتح جلسة فردية أولاً.', 'amber');
+        return;
+      }
+      openSoloPresentation(sess);
+    }
+
+    function openSoloPresentationFromArchive(archiveId) {
+      const rec = soloArchivedCache.find(r => r.archiveId === archiveId);
+      if (rec) openSoloPresentation(rec);
+    }
+
+    function openSoloPresentation(sessObj) {
+      const submitted = (sessObj.attempts || []).filter(a => a.status === 'submitted');
+      if (submitted.length === 0) {
+        showToast('⏳ بانتظار تسليم الطلاب', 'لم يرسل أي طالب نتيجته بعد في هذه الجلسة.', 'amber');
+        return;
+      }
+      soloPresList = submitted.map(a => ({
+        ...a,
+        gameTitle: a.gameTitle || sessObj.gameTitle || (SOLO_GAMES[a.gameId || sessObj.gameId] && SOLO_GAMES[a.gameId || sessObj.gameId].titleAr) || sessObj.gameId,
+        gameIcon: (SOLO_GAMES[a.gameId || sessObj.gameId] && SOLO_GAMES[a.gameId || sessObj.gameId].icon) || '🎮'
+      }));
+      soloPresTitle = sessObj.title || sessObj.gameTitle || 'عرض نتائج الطلاب';
+      soloPresSubtitle = `${soloPresList[0].gameIcon} ${soloPresList[0].gameTitle} • عدد الطلاب المسجلين: ${soloPresList.length}`;
+      soloPresIndex = 0;
+      soloPresRevealed = new Set();
+
+      const overlay = document.getElementById('solo-presentation-overlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+      }
+      renderSoloPresentationCard();
+    }
+
+    function closeSoloPresentation() {
+      const overlay = document.getElementById('solo-presentation-overlay');
+      if (overlay) overlay.classList.add('hidden');
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function renderSoloPresentationCard() {
+      const item = soloPresList[soloPresIndex];
+      if (!item) return;
+
+      document.getElementById('solo-pres-title').textContent = soloPresTitle;
+      document.getElementById('solo-pres-subtitle').textContent = soloPresSubtitle;
+      document.getElementById('solo-pres-counter').textContent = `${soloPresIndex + 1} / ${soloPresList.length}`;
+
+      const prevBtn = document.getElementById('solo-pres-prev-btn');
+      const nextBtn = document.getElementById('solo-pres-next-btn');
+      if (prevBtn) prevBtn.disabled = (soloPresIndex === 0);
+      if (nextBtn) nextBtn.disabled = (soloPresIndex >= soloPresList.length - 1);
+
+      const card = document.getElementById('solo-pres-card');
+      if (!card) return;
+      const isRevealed = soloPresRevealed.has(item.token || soloPresIndex);
+
+      if (!isRevealed) {
+        card.className = 'max-w-2xl w-full min-h-[340px] sm:min-h-[400px] rounded-[2rem] border-4 border-cyan-400/70 bg-gradient-to-br from-[#06224a] via-[#0a2f63] to-[#031630] p-6 sm:p-10 shadow-[0_0_70px_rgba(6,182,212,0.35)] flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 hover:scale-[1.01] relative overflow-hidden';
+        card.innerHTML = `
+          <div class="w-24 h-24 rounded-3xl bg-cyan-500/20 border-2 border-cyan-300/60 flex items-center justify-center text-5xl mb-5 animate-pulse shadow-xl">
+            🎁
+          </div>
+          <div class="px-4 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs sm:text-sm font-black mb-3">
+            البطاقة التفاعلية #${soloPresIndex + 1}
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-white mb-2">من صاحب هذه النتيجة؟</h3>
+          <p class="text-sm sm:text-base text-cyan-200 font-bold animate-bounce mt-2">👆 اضغط على البطاقة لكشف اسم الطالب ونقاطه</p>
+        `;
+      } else {
+        card.className = 'solo-card-revealed-anim max-w-2xl w-full min-h-[340px] sm:min-h-[400px] rounded-[2rem] border-4 border-amber-400 bg-gradient-to-br from-[#052e2b] via-[#064e3b] to-[#022c22] p-6 sm:p-10 shadow-[0_0_90px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center cursor-pointer relative overflow-hidden';
+        card.innerHTML = `
+          <div class="text-5xl sm:text-6xl mb-3 animate-bounce">🏆</div>
+          <div class="px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-200 text-xs font-black mb-3">
+            ${item.gameIcon} ${escapeHtmlSolo(item.gameTitle)}
+          </div>
+          <h3 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4 drop-shadow-lg">
+            ${escapeHtmlSolo(item.studentName || item.label || 'طالب')}
+          </h3>
+          <div class="px-8 py-4 rounded-3xl bg-white/10 border-2 border-emerald-300/70 backdrop-blur-sm shadow-inner mb-3">
+            <div class="text-xs text-emerald-200 font-black uppercase">النقاط المحققة</div>
+            <div class="text-4xl sm:text-5xl font-black text-amber-300 font-mono mt-1">
+              ${item.score || 0} <span class="text-lg sm:text-2xl text-white/80">${item.maxScore ? '/ ' + item.maxScore : 'نقطة'}</span>
+            </div>
+            ${item.percentage ? `<div class="text-sm font-black text-emerald-300 mt-1">${item.percentage}%</div>` : ''}
+          </div>
+          ${item.progressText ? `<div class="text-xs sm:text-sm text-emerald-100 font-bold">${escapeHtmlSolo(item.progressText)}</div>` : ''}
+        `;
+      }
+    }
+
+    function revealCurrentSoloPresCard(forceReveal = false) {
+      const item = soloPresList[soloPresIndex];
+      if (!item) return;
+      const key = item.token || soloPresIndex;
+      if (soloPresRevealed.has(key) && !forceReveal) return;
+      soloPresRevealed.add(key);
+      renderSoloPresentationCard();
+      if (typeof launchVictoryConfetti === 'function') launchVictoryConfetti(2200);
+      if (typeof sound !== 'undefined') {
+        if (sound.playVictory) sound.playVictory();
+        if (sound.playApplause) sound.playApplause(1.8);
+      }
+    }
+
+    function prevSoloPresCard() {
+      if (soloPresIndex > 0) {
+        soloPresIndex--;
+        renderSoloPresentationCard();
+      }
+    }
+
+    function nextSoloPresCard() {
+      if (soloPresIndex < soloPresList.length - 1) {
+        soloPresIndex++;
+        renderSoloPresentationCard();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const overlay = document.getElementById('solo-presentation-overlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeSoloPresentation();
+      else if (e.key === 'ArrowLeft') nextSoloPresCard();
+      else if (e.key === 'ArrowRight') prevSoloPresCard();
+    });
+
+    // =========================================================================
+    // 🎓 STUDENT SOLO ENTRY, RESUME ON RELOAD & ONE-TIME SUBMISSION
+    // =========================================================================
+    async function initSoloStudentEntry(sessionId, token, viewHint, forceDirect = false) {
+      window.isSoloStudentSession = true;
+      window.soloIsDirectMode = !!forceDirect;
+      soloAttemptSubmitted = false;
+      window.__lastSoloResultCode = '';
+      document.body.classList.add('solo-student-mode');
+      applyStudentMode();
+
+      const deviceId = getSoloDeviceId();
+      const urlP = new URLSearchParams(window.location.search);
+      const urlGame = SOLO_GAMES[viewHint] ? viewHint : 'puzzle';
+      const urlTitle = urlP.get('title') || '';
+
+      if (!forceDirect) {
+        await fetchSoloServerInfo();
+      }
+
+      // Direct / Standalone / GitHub Pages mode (no server required!)
+      if (forceDirect || !soloServerAvailable) {
+        window.soloIsDirectMode = true;
+        window.soloAssignedGameId = urlGame;
+        const saved = loadLocalSoloAttempt(sessionId, token);
+
+        if (saved && saved.status === 'submitted') {
+          showSoloStudentStatusCard(
+            'submitted',
+            'تم تسليم هذه المحاولة مسبقًا',
+            'تم حفظ وإغلاق هذه المحاولة على هذا الجهاز، يمكنك نسخ رمز النتيجة لإرساله للأستاذ.',
+            {
+              studentName: saved.studentName,
+              score: saved.score,
+              maxScore: saved.maxScore,
+              percentage: saved.percentage,
+              progressText: saved.progressText,
+              resultCode: saved.resultCode || ''
+            }
+          );
+          return;
+        }
+
+        if (saved && saved.status === 'in_progress') {
+          window.soloStudentState = {
+            sessionId,
+            token: token || ('dtok_' + genSoloRand(8)),
+            deviceId,
+            studentName: saved.studentName || 'طالب',
+            gameId: urlGame,
+            isDirect: true
+          };
+          hideSoloStudentOverlay();
+          enterSoloGameplay(urlGame, saved.studentName || 'طالب', saved.gameState || null);
+          showToast('🔄 تم استئناف محاولتك', `مرحبًا بعودتك يا ${saved.studentName || 'طالب'}! تم استرجاع تقدمك تلقائيًا.`, 'emerald');
+          return;
+        }
+
+        const gMeta = SOLO_GAMES[urlGame] || { titleAr: urlGame };
+        showSoloStudentNamePrompt(sessionId, token || ('dtok_' + genSoloRand(8)), deviceId, urlGame, gMeta.titleAr, urlTitle, true);
+        return;
+      }
+
+      // Live LAN Server mode (server.ps1)
+      try {
+        const res = await fetch(`/api/solo/token?sessionId=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(token)}&deviceId=${encodeURIComponent(deviceId)}`, { cache: 'no-store' });
+        const data = await res.json();
+
+        if (!res.ok || !data || !data.ok) {
+          showSoloStudentStatusCard('error', 'رابط غير صالح', 'تعذر العثور على هذه الجلسة الفردية أو الرمز الخاص بها.');
+          return;
+        }
+
+        const gameId = data.gameId || viewHint || 'puzzle';
+        window.soloAssignedGameId = gameId;
+
+        if (!data.allowed) {
+          if (data.reason === 'already_submitted') {
+            const sum = data.attemptSummary || {};
+            showSoloStudentStatusCard(
+              'submitted',
+              'تم تسليم هذه المحاولة مسبقًا',
+              'تم إغلاق هذا الرمز بعد إرسال النتيجة، ولا يمكن استخدامه لبدء محاولة جديدة.',
+              sum
+            );
+          } else if (data.reason === 'claimed_by_other_device') {
+            showSoloStudentStatusCard('blocked', 'الرمز مستخدم على جهاز آخر', 'هذا الرابط مخصص لطالب واحد وجهاز واحد فقط في هذه الجلسة.');
+          } else {
+            showSoloStudentStatusCard('blocked', 'الجلسة مغلقة', 'تم إغلاق أو أرشفة هذه الجلسة من قِبل الأستاذ.');
+          }
+          return;
+        }
+
+        if (data.resume && data.status === 'in_progress') {
+          window.soloStudentState = {
+            sessionId,
+            token,
+            deviceId,
+            studentName: data.studentName || 'طالب',
+            gameId,
+            isDirect: false
+          };
+          hideSoloStudentOverlay();
+          enterSoloGameplay(gameId, data.studentName, data.gameState || null);
+          showToast('🔄 تم استئناف محاولتك', `مرحبًا بعودتك يا ${data.studentName}! تم استرجاع تقدمك تلقائيًا.`, 'emerald');
+          return;
+        }
+
+        showSoloStudentNamePrompt(sessionId, token, deviceId, gameId, data.gameTitle, data.sessionTitle, false);
+      } catch (e) {
+        showSoloStudentStatusCard('error', 'تعذر الاتصال بالخادم', 'تأكد من اتصالك بنفس شبكة الواي فاي مع جهاز الأستاذ ثم أعد المحاولة.');
+      }
+    }
+
+    function showSoloStudentNamePrompt(sessionId, token, deviceId, gameId, gameTitle, sessionTitle, isDirect = false) {
+      const overlay = document.getElementById('solo-student-overlay');
+      const card = document.getElementById('solo-student-card');
+      if (!overlay || !card) return;
+      const gMeta = SOLO_GAMES[gameId] || { icon: '🎮', titleAr: gameTitle || gameId };
+
+      card.innerHTML = `
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/20 border-2 border-cyan-400 flex items-center justify-center text-3xl shadow-lg">${gMeta.icon}</div>
+        <div>
+          <div class="inline-block px-3 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[11px] font-black mb-1.5">${isDirect ? 'لعب فردي مستقل • يعمل بدون خادم' : 'وضع اللعب الفردي • محاولة واحدة'}</div>
+          <h2 class="text-xl font-black text-white">${escapeHtmlSolo(gMeta.titleAr)}</h2>
+          ${sessionTitle ? `<p class="text-xs text-cyan-200 mt-1">${escapeHtmlSolo(sessionTitle)}</p>` : ''}
+        </div>
+        <div class="text-right space-y-1.5 pt-2">
+          <label for="solo-student-name-input" class="text-xs font-black text-cyan-100 block">اكتب اسمك الكامل للبدء:</label>
+          <input id="solo-student-name-input" type="text" maxlength="60" placeholder="الاسم الثلاثي أو الكامل..."
+                 class="w-full px-4 py-3 rounded-2xl bg-slate-900 border-2 border-cyan-400/60 focus:border-cyan-300 text-white text-sm font-bold outline-none" />
+        </div>
+        <div id="solo-name-error" class="hidden text-xs font-bold text-rose-300 bg-rose-950/60 border border-rose-500/50 rounded-xl p-2"></div>
+        <button id="solo-start-attempt-btn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm shadow-xl transition active:scale-95 cursor-pointer">
+          🚀 ابدأ التحدي الآن
+        </button>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          ${isDirect
+            ? 'سيتم حفظ تقدمك تلقائيًا على جهازك، وبعد الانتهاء سيظهر لك رمز نتيجة جاهز للإرسال للأستاذ.'
+            : 'ملاحظة: إذا أعدت تحميل الصفحة أثناء اللعب من نفس الجهاز، سيتم استئناف محاولتك تلقائيًا. بعد التسليم لا يمكن إعادة المحاولة بنفس الرمز.'}
+        </p>
+      `;
+
+      overlay.classList.remove('hidden');
+      const input = document.getElementById('solo-student-name-input');
+      const btn = document.getElementById('solo-start-attempt-btn');
+      const errBox = document.getElementById('solo-name-error');
+
+      const submitStart = async () => {
+        const name = (input ? input.value : '').trim();
+        if (!name || name.length < 2) {
+          if (errBox) {
+            errBox.textContent = 'يرجى كتابة اسمك الكامل قبل بدء التحدي.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'جاري الدخول...';
+
+        if (isDirect || !soloServerAvailable) {
+          const now = new Date().toISOString();
+          const attemptObj = {
+            sessionId,
+            token,
+            deviceId,
+            studentName: name,
+            gameId,
+            status: 'in_progress',
+            score: 0,
+            maxScore: gMeta.maxScore || 100,
+            percentage: 0,
+            progressText: 'قيد البدء',
+            startedAt: now,
+            updatedAt: now,
+            gameState: null
+          };
+          saveLocalSoloAttempt(sessionId, token, attemptObj);
+
+          // Update local professor session DB if this token belongs to a local session
+          const db = loadLocalSoloDb();
+          const targetSess = db.sessions.find(s => s.id === sessionId);
+          if (targetSess) {
+            const att = (targetSess.attempts || []).find(a => a.token === token);
+            if (att) {
+              att.status = 'in_progress';
+              att.studentName = name;
+              att.startedAt = now;
+              att.updatedAt = now;
+              saveLocalSoloDb(db);
+            }
+          }
+
+          window.soloStudentState = { sessionId, token, deviceId, studentName: name, gameId, isDirect: true };
+          window.soloIsDirectMode = true;
+          hideSoloStudentOverlay();
+          enterSoloGameplay(gameId, name, null);
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/solo/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId, token, studentName: name, deviceId })
+          });
+          const resp = await res.json();
+          if (!res.ok || !resp.ok) {
+            if (errBox) {
+              errBox.textContent = resp.error === 'already_submitted'
+                ? 'تم تسليم هذا الرمز مسبقًا ولا يمكن بدء محاولة جديدة.'
+                : 'تعذر بدء المحاولة — قد يكون الرمز مستخدمًا على جهاز آخر.';
+              errBox.classList.remove('hidden');
+            }
+            btn.disabled = false;
+            btn.textContent = '🚀 ابدأ التحدي الآن';
+            return;
+          }
+          window.soloStudentState = { sessionId, token, deviceId, studentName: name, gameId, isDirect: false };
+          hideSoloStudentOverlay();
+          enterSoloGameplay(gameId, name, resp.attempt && resp.attempt.gameState ? resp.attempt.gameState : null);
+        } catch (e) {
+          if (errBox) {
+            errBox.textContent = 'فشل الاتصال بالخادم، حاول مجددًا.';
+            errBox.classList.remove('hidden');
+          }
+          btn.disabled = false;
+          btn.textContent = '🚀 ابدأ التحدي الآن';
+        }
+      };
+
+      if (btn) btn.onclick = submitStart;
+      if (input) {
+        input.focus();
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitStart(); });
+      }
+    }
+
+    function showSoloStudentStatusCard(kind, title, message, summary = null) {
+      const overlay = document.getElementById('solo-student-overlay');
+      const card = document.getElementById('solo-student-card');
+      if (!overlay || !card) return;
+
+      const icon = kind === 'submitted' ? '🔒✅' : (kind === 'blocked' ? '⛔' : '⚠️');
+      const badgeColor = kind === 'submitted' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-rose-500/20 border-rose-400 text-rose-200';
+      const code = (summary && summary.resultCode) ? summary.resultCode : '';
+      card.innerHTML = `
+        <div class="text-5xl">${icon}</div>
+        <div class="inline-block px-3 py-1 rounded-full border text-xs font-black ${badgeColor}">${escapeHtmlSolo(title)}</div>
+        <p class="text-sm text-slate-200 leading-relaxed">${escapeHtmlSolo(message)}</p>
+        ${summary && summary.studentName ? `
+          <div class="p-4 rounded-2xl bg-white/10 border border-white/20 space-y-1 text-xs">
+            <div>الطالب: <strong class="text-white">${escapeHtmlSolo(summary.studentName)}</strong></div>
+            <div>النتيجة المسجلة: <strong class="text-amber-300">${summary.score || 0}${summary.maxScore ? ' / ' + summary.maxScore : ''}</strong> ${summary.percentage ? `(${summary.percentage}%)` : ''}</div>
+            ${summary.progressText ? `<div class="text-emerald-200">${escapeHtmlSolo(summary.progressText)}</div>` : ''}
+          </div>
+        ` : ''}
+        ${code ? `
+          <div class="p-3 rounded-2xl bg-slate-950/70 border border-cyan-400/50 space-y-2 text-center">
+            <div class="text-[11px] font-black text-cyan-200">رمز النتيجة لإرساله إلى الأستاذ:</div>
+            <input type="text" readonly value="${escapeHtmlSolo(code)}" dir="ltr" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-[10px] font-mono text-amber-300 text-center" />
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="copyTextToClipboard('${code.replace(/'/g, "\\'")}')" class="flex-1 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs cursor-pointer">📋 نسخ رمز النتيجة</button>
+              <button type="button" onclick="exitSoloDirectToPortal()" class="py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs cursor-pointer">🏠 الرئيسية</button>
+            </div>
+          </div>
+        ` : (window.soloIsDirectMode ? `
+          <button type="button" onclick="exitSoloDirectToPortal()" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-xs cursor-pointer">🏠 العودة إلى البوابة الرئيسية</button>
+        ` : '')}
+      `;
+      overlay.classList.remove('hidden');
+    }
+
+    function exitSoloDirectToPortal() {
+      window.location.href = window.location.pathname;
+    }
+
+    function hideSoloStudentOverlay() {
+      const overlay = document.getElementById('solo-student-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function injectSoloReceiptCodeIntoPage(code) {
+      if (!code) return;
+      const boxHtml = `
+        <div class="mt-3 p-3 rounded-2xl bg-slate-950/70 border border-emerald-300/70 text-center space-y-2" dir="rtl">
+          <div class="text-[11px] font-black text-emerald-200">📤 أرسل رمز النتيجة التالي للأستاذ لتسجيل درجتك:</div>
+          <input type="text" readonly value="${escapeHtmlSolo(code)}" dir="ltr" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-emerald-400/50 text-[10px] font-mono text-amber-300 text-center" />
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button type="button" onclick="copyTextToClipboard('${code.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">📋 نسخ رمز النتيجة</button>
+            <button type="button" onclick="exitSoloDirectToPortal()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer">🏠 العودة للبوابة</button>
+          </div>
+        </div>
+      `;
+      const haiSlot = document.getElementById('hai-solo-receipt-slot');
+      if (haiSlot) haiSlot.innerHTML = boxHtml;
+      const matchBanner = document.getElementById('match-solo-submitted-banner');
+      if (matchBanner) {
+        matchBanner.classList.remove('hidden');
+        if (!matchBanner.querySelector('.solo-code-box')) {
+          const d = document.createElement('div');
+          d.className = 'solo-code-box';
+          d.innerHTML = boxHtml;
+          matchBanner.appendChild(d);
+        }
+      }
+      // Show floating receipt bar for puzzle/guardians/safe-injection as well
+      let floatBar = document.getElementById('solo-floating-receipt-bar');
+      if (!floatBar) {
+        floatBar = document.createElement('div');
+        floatBar.id = 'solo-floating-receipt-bar';
+        floatBar.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[180] w-[92%] max-w-lg rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 p-3 shadow-2xl text-white';
+        document.body.appendChild(floatBar);
+      }
+      floatBar.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1" dir="rtl">
+          <span class="text-xs font-black text-emerald-300">✅ تم حفظ نتيجتك! أرسل الرمز للأستاذ</span>
+          <button type="button" onclick="this.closest('#solo-floating-receipt-bar').remove()" class="text-xs text-slate-300 hover:text-white px-2 cursor-pointer">✕</button>
+        </div>
+        ${boxHtml}
+      `;
+    }
+
+    function enterSoloGameplay(gameId, studentName, savedGameState) {
+      if (teams && teams[0]) {
+        teams[0].name = studentName;
+        if (!savedGameState) {
+          teams[0].score = 0;
+          teams[0].stage1Complete = false;
+          teams[0].stage2Complete = false;
+        }
+        currentTeamIndex = 0;
+      }
+
+      if (gameId === 'bundle-challenge') {
+        if (savedGameState) {
+          window.__pendingSoloBundleState = savedGameState;
+          window.__soloFreshBundle = false;
+        } else {
+          window.__pendingSoloBundleState = null;
+          window.__soloFreshBundle = true;
+        }
+      }
+      if (gameId === 'guardians') {
+        window.__soloGuardiansRestored = !!savedGameState;
+      }
+      if (!savedGameState) {
+        if (gameId === 'puzzle') {
+          currentStage = 1;
+          boardSlots = [null, null, null, null, null, null];
+          brokenLinksMap = {};
+          isTimerRunning = false;
+          challengeSeconds = 240;
+          sessionSeconds = 240;
+        } else if (gameId === 'icebreaker') {
+          currentMatchStage = 1;
+          matchMatchedIds = new Set();
+          isTimerRunning = false;
+          challengeSeconds = 600;
+          sessionSeconds = 600;
+        } else if (gameId === 'safe-injection') {
+          siCurrentMode = null;
+          siCurrentCases = [];
+          siCurrentIdx = 0;
+          siUserAnswers = [];
+          siMistakes = [];
+          siScore = 0;
+          siTimerSeconds = 0;
+          siAnswerLocked = false;
+        }
+      }
+
+      switchMainView(gameId);
+
+      if (savedGameState) {
+        restoreSoloGameState(gameId, savedGameState);
+      } else {
+        if ((gameId === 'puzzle' || gameId === 'icebreaker') && !isTimerRunning) {
+          if (typeof startChallengeTimer === 'function') startChallengeTimer();
+        }
+        syncSoloProgress(gameId);
+      }
+
+      const timeupSubmitBtn = document.getElementById('btn-timeup-solo-submit');
+      if (timeupSubmitBtn) timeupSubmitBtn.classList.remove('hidden');
+    }
+
+    function captureSoloGameState(gameId) {
+      if (gameId === 'puzzle') {
+        return {
+          currentStage,
+          boardSlots,
+          brokenLinksMap,
+          challengeSeconds,
+          sessionSeconds,
+          score: (teams && teams[0]) ? teams[0].score : 0
+        };
+      }
+      if (gameId === 'icebreaker') {
+        return {
+          currentMatchStage,
+          matchMatchedIds: Array.from(matchMatchedIds || []),
+          challengeSeconds,
+          sessionSeconds,
+          score: (teams && teams[0]) ? teams[0].score : 0
+        };
+      }
+      if (gameId === 'guardians') {
+        return {
+          guardiansLang,
+          caseIds: (guardiansSessionCases || []).map(c => c.id),
+          guardiansCurrentCaseIdx,
+          guardiansCurrentStage,
+          guardiansDecisions,
+          guardiansFirstAttemptScore,
+          guardiansTimerSeconds,
+          selectedPrecautions: Array.from(guardiansSelectedPrecautions || []),
+          selectedPPE: Array.from(guardiansSelectedPPE || []),
+          guardiansDonningSeq,
+          guardiansDoffingSeq
+        };
+      }
+      if (gameId === 'safe-injection') {
+        return {
+          siActiveLanguage,
+          siCurrentMode,
+          caseIds: (siCurrentCases || []).map(c => c.id),
+          siCurrentIdx,
+          siUserAnswers,
+          mistakesLite: (siMistakes || []).map(m => ({ caseId: m.caseObj ? m.caseObj.id : null, userChoice: m.userChoice, correctChoice: m.correctChoice })),
+          siScore,
+          siTimerSeconds
+        };
+      }
+      return null;
+    }
+
+    function restoreSoloGameState(gameId, st) {
+      if (!st) return;
+      try {
+        if (gameId === 'puzzle') {
+          if (teams && teams[0]) teams[0].score = Number(st.score) || 0;
+          if (Array.isArray(st.boardSlots)) boardSlots = st.boardSlots;
+          if (st.brokenLinksMap) brokenLinksMap = st.brokenLinksMap;
+          if (typeof st.challengeSeconds === 'number') challengeSeconds = st.challengeSeconds;
+          if (typeof st.sessionSeconds === 'number') sessionSeconds = st.sessionSeconds;
+          if (st.currentStage === 2) {
+            activateStage2();
+            updateSvgArrowVisuals();
+            renderBoardSlots();
+            renderPrecautionsDeck();
+            checkStage2Completion();
+          } else {
+            activateStage1();
+            renderBoardSlots();
+            renderChainPiecesBank();
+          }
+          renderTeamTabs();
+          if (!isTimerRunning && typeof startChallengeTimer === 'function') startChallengeTimer();
+        } else if (gameId === 'icebreaker') {
+          if (teams && teams[0]) teams[0].score = Number(st.score) || 0;
+          currentMatchStage = st.currentMatchStage || 1;
+          matchMatchedIds = new Set(st.matchMatchedIds || []);
+          if (typeof st.challengeSeconds === 'number') challengeSeconds = st.challengeSeconds;
+          if (typeof st.sessionSeconds === 'number') sessionSeconds = st.sessionSeconds;
+          initMatchGame();
+          renderTeamTabs();
+          renderMatchUI();
+          const s1Ids = [1, 2, 3, 4, 5, 6, 7];
+          if (currentMatchStage === 1 && s1Ids.every(id => matchMatchedIds.has(id))) {
+            const b1 = document.getElementById('match-stage1-complete-banner');
+            if (b1) b1.classList.remove('hidden');
+          }
+          if (!isTimerRunning && typeof startChallengeTimer === 'function') startChallengeTimer();
+        } else if (gameId === 'guardians') {
+          if (st.guardiansLang) guardiansLang = st.guardiansLang;
+          if (Array.isArray(st.caseIds) && st.caseIds.length > 0) {
+            guardiansSessionCases = st.caseIds.map(id => GUARDIANS_CASES.find(c => c.id === id)).filter(Boolean);
+          }
+          if (!guardiansSessionCases || guardiansSessionCases.length === 0) {
+            initGuardiansGame();
+            return;
+          }
+          guardiansCurrentCaseIdx = st.guardiansCurrentCaseIdx || 0;
+          guardiansCurrentStage = st.guardiansCurrentStage || 1;
+          guardiansDecisions = st.guardiansDecisions || {};
+          guardiansFirstAttemptScore = st.guardiansFirstAttemptScore || 0;
+          guardiansTimerSeconds = typeof st.guardiansTimerSeconds === 'number' ? st.guardiansTimerSeconds : 600;
+          guardiansSelectedPrecautions = new Set(st.selectedPrecautions || []);
+          guardiansSelectedPPE = new Set(st.selectedPPE || []);
+          guardiansDonningSeq = st.guardiansDonningSeq || [];
+          guardiansDoffingSeq = st.guardiansDoffingSeq || [];
+          renderGuardiansUI();
+          startGuardiansTimer();
+        } else if (gameId === 'safe-injection') {
+          if (st.siActiveLanguage) siActiveLanguage = st.siActiveLanguage;
+          siCurrentMode = st.siCurrentMode || null;
+          if (Array.isArray(st.caseIds)) {
+            siCurrentCases = st.caseIds.map(id => INJECTION_SCENARIO_BANK.find(c => c.id === id)).filter(Boolean);
+          }
+          siCurrentIdx = st.siCurrentIdx || 0;
+          siUserAnswers = st.siUserAnswers || [];
+          siMistakes = (st.mistakesLite || []).map(m => ({
+            caseObj: INJECTION_SCENARIO_BANK.find(c => c.id === m.caseId),
+            userChoice: m.userChoice,
+            correctChoice: m.correctChoice
+          })).filter(m => m.caseObj);
+          siScore = st.siScore || 0;
+          siTimerSeconds = st.siTimerSeconds || 0;
+          renderSafeInjectionTopBar();
+          if (siCurrentMode && siCurrentCases.length > 0 && siCurrentIdx < siCurrentCases.length) {
+            startSiTimer();
+            renderSafeInjectionQuestion();
+          } else {
+            renderSafeInjectionStartScreen();
+          }
+        } else if (gameId === 'bundle-challenge') {
+          if (window.HaiBundleEngine && typeof window.HaiBundleEngine.restoreSoloState === 'function') {
+            window.HaiBundleEngine.restoreSoloState(st);
+          }
+        }
+      } catch (e) {
+        console.warn('Solo restore fallback:', e);
+      }
+    }
+
+    function syncSoloProgress(gameId) {
+      if (!window.isSoloStudentSession || !window.soloStudentState || soloAttemptSubmitted) return;
+      const gameState = captureSoloGameState(gameId);
+      let score = 0, maxScore = 100, percentage = 0, progressText = '';
+
+      if (gameId === 'puzzle') {
+        score = (teams && teams[0]) ? teams[0].score : 0;
+        maxScore = 900;
+        percentage = Math.min(100, Math.round((score / maxScore) * 100));
+        const placed = (boardSlots || []).filter(x => x !== null).length;
+        const broken = Object.keys(brokenLinksMap || {}).length;
+        progressText = currentStage === 1 ? `المرحلة 1: ${placed}/6 حلقات` : `المرحلة 2: ${broken}/6 مكسورة`;
+      } else if (gameId === 'icebreaker') {
+        score = (teams && teams[0]) ? teams[0].score : 0;
+        maxScore = 350;
+        const matched = matchMatchedIds ? matchMatchedIds.size : 0;
+        percentage = Math.round((matched / 14) * 100);
+        progressText = `مطابقة ${matched}/14`;
+      } else if (gameId === 'guardians') {
+        const total = (guardiansSessionCases && guardiansSessionCases.length) || 4;
+        score = (guardiansFirstAttemptScore || 0) * 25;
+        maxScore = total * 25;
+        percentage = Math.round(((guardiansFirstAttemptScore || 0) / total) * 100);
+        progressText = `الحالة ${(guardiansCurrentCaseIdx || 0) + 1}/${total}`;
+      } else if (gameId === 'safe-injection') {
+        score = siScore || 0;
+        const total = (siCurrentCases && siCurrentCases.length) || 4;
+        maxScore = total * 25;
+        percentage = maxScore ? Math.round((score / maxScore) * 100) : 0;
+        progressText = siCurrentMode ? `الحالة ${Math.min(total, (siCurrentIdx || 0) + 1)}/${total}` : 'اختيار المحور';
+      }
+
+      sendSoloProgressPayload({ score, maxScore, percentage, progressText, gameState });
+    }
+
+    function sendSoloProgressPayload(payload) {
+      if (!window.isSoloStudentSession || !window.soloStudentState || soloAttemptSubmitted) return;
+      const st = window.soloStudentState;
+      const now = new Date().toISOString();
+
+      // Always save locally so reload resume works even in standalone / GitHub Pages mode
+      const savedLocal = loadLocalSoloAttempt(st.sessionId, st.token) || {
+        sessionId: st.sessionId,
+        token: st.token,
+        deviceId: st.deviceId,
+        studentName: st.studentName,
+        gameId: st.gameId,
+        status: 'in_progress',
+        startedAt: now
+      };
+      savedLocal.score = payload.score;
+      savedLocal.maxScore = payload.maxScore;
+      savedLocal.percentage = payload.percentage;
+      savedLocal.progressText = payload.progressText;
+      savedLocal.gameState = payload.gameState;
+      savedLocal.updatedAt = now;
+      saveLocalSoloAttempt(st.sessionId, st.token, savedLocal);
+
+      if (st.isDirect || !soloServerAvailable) {
+        // Also mirror into local professor DB if session exists on same browser
+        const db = loadLocalSoloDb();
+        const targetSess = db.sessions.find(s => s.id === st.sessionId);
+        if (targetSess) {
+          const att = (targetSess.attempts || []).find(a => a.token === st.token);
+          if (att && att.status !== 'submitted') {
+            att.status = 'in_progress';
+            att.studentName = st.studentName;
+            att.score = payload.score;
+            att.maxScore = payload.maxScore;
+            att.percentage = payload.percentage;
+            att.progressText = payload.progressText;
+            att.updatedAt = now;
+            saveLocalSoloDb(db);
+          }
+        }
+        return;
+      }
+
+      if (soloProgressSyncTimer) clearTimeout(soloProgressSyncTimer);
+      soloProgressSyncTimer = setTimeout(() => {
+        fetch('/api/solo/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionId: st.sessionId,
+            token: st.token,
+            deviceId: st.deviceId,
+            score: payload.score,
+            maxScore: payload.maxScore,
+            percentage: payload.percentage,
+            progressText: payload.progressText,
+            gameState: payload.gameState
+          })
+        }).catch(() => {});
+      }, 250);
+    }
+
+    window.onSoloBundleProgress = function (bundlePayload) {
+      if (!window.isSoloStudentSession || !bundlePayload) return;
+      sendSoloProgressPayload({
+        score: bundlePayload.score,
+        maxScore: bundlePayload.maxScore,
+        percentage: bundlePayload.percentage,
+        progressText: bundlePayload.progressText,
+        gameState: { type: bundlePayload.type, state: bundlePayload.state }
+      });
+    };
+
+    window.onSoloBundleCompleted = function (summary) {
+      if (!window.isSoloStudentSession || !summary) return;
+      submitSoloAttempt(summary);
+    };
+
+    async function submitSoloAttempt(summary) {
+      if (!window.isSoloStudentSession || !window.soloStudentState || soloAttemptSubmitted) return;
+      soloAttemptSubmitted = true;
+      const st = window.soloStudentState;
+      const now = new Date().toISOString();
+
+      // Generate signed portable result code (works offline & on GitHub Pages)
+      const resultCode = encodeSoloResultCode({
+        s: st.sessionId,
+        t: st.token,
+        g: st.gameId,
+        n: st.studentName,
+        sc: summary.score || 0,
+        ms: summary.maxScore || 0,
+        pc: summary.percentage || 0,
+        du: summary.durationSeconds || 0,
+        pt: summary.progressText || '',
+        ts: now
+      });
+      window.__lastSoloResultCode = resultCode;
+
+      if (st.isDirect || !soloServerAvailable) {
+        const finalLocal = {
+          sessionId: st.sessionId,
+          token: st.token,
+          deviceId: st.deviceId,
+          studentName: st.studentName,
+          gameId: st.gameId,
+          status: 'submitted',
+          score: summary.score || 0,
+          maxScore: summary.maxScore || 0,
+          percentage: summary.percentage || 0,
+          durationSeconds: summary.durationSeconds || 0,
+          progressText: summary.progressText || '',
+          submittedAt: now,
+          updatedAt: now,
+          resultCode
+        };
+        saveLocalSoloAttempt(st.sessionId, st.token, finalLocal);
+
+        // Mirror into local professor DB if session exists in same browser
+        const db = loadLocalSoloDb();
+        const targetSess = db.sessions.find(s => s.id === st.sessionId);
+        if (targetSess) {
+          let att = (targetSess.attempts || []).find(a => a.token === st.token);
+          if (!att) {
+            att = {
+              token: st.token,
+              label: `طالب #${(targetSess.attempts || []).length + 1}`,
+              gameId: st.gameId,
+              gameTitle: (SOLO_GAMES[st.gameId] && SOLO_GAMES[st.gameId].titleAr) || st.gameId,
+              createdAt: now
+            };
+            targetSess.attempts.push(att);
+          }
+          att.status = 'submitted';
+          att.studentName = st.studentName;
+          att.score = finalLocal.score;
+          att.maxScore = finalLocal.maxScore;
+          att.percentage = finalLocal.percentage;
+          att.durationSeconds = finalLocal.durationSeconds;
+          att.progressText = finalLocal.progressText;
+          att.submittedAt = now;
+          att.updatedAt = now;
+          saveLocalSoloDb(db);
+        }
+
+        injectSoloReceiptCodeIntoPage(resultCode);
+        showToast('✅ تم حفظ نتيجتك بنجاح!', `شكرًا لك يا ${st.studentName}! انسخ رمز النتيجة لإرساله إلى الأستاذ.`, 'emerald');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/solo/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionId: st.sessionId,
+            token: st.token,
+            deviceId: st.deviceId,
+            studentName: st.studentName,
+            score: summary.score || 0,
+            maxScore: summary.maxScore || 0,
+            percentage: summary.percentage || 0,
+            durationSeconds: summary.durationSeconds || 0,
+            progressText: summary.progressText || '',
+            details: summary.details || null,
+            gameState: summary.gameState || null
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          const matchBanner = document.getElementById('match-solo-submitted-banner');
+          if (matchBanner) matchBanner.classList.remove('hidden');
+          showToast('✅ تم إرسال نتيجتك بنجاح!', `شكرًا لك يا ${st.studentName}! تم حفظ النتيجة في لوحة الأستاذ.`, 'emerald');
+        }
+      } catch (e) {
+        soloAttemptSubmitted = false;
+      }
+    }
+
+    function submitSoloCurrentProgressOnTimeUp() {
+      if (!window.isSoloStudentSession || !window.soloStudentState) return;
+      const gid = window.soloAssignedGameId || currentMainView;
+      let score = 0, maxScore = 100, pct = 0, progressText = 'انتهى الوقت';
+
+      if (gid === 'puzzle') {
+        score = (teams && teams[0]) ? teams[0].score : 0;
+        maxScore = 900;
+        pct = Math.min(100, Math.round((score / maxScore) * 100));
+        progressText = `انتهى الوقت — ${Object.keys(brokenLinksMap || {}).length}/6 مكسورة`;
+      } else if (gid === 'icebreaker') {
+        score = (teams && teams[0]) ? teams[0].score : 0;
+        maxScore = 350;
+        const m = matchMatchedIds ? matchMatchedIds.size : 0;
+        pct = Math.round((m / 14) * 100);
+        progressText = `انتهى الوقت — ${m}/14 مطابقة`;
+      } else if (gid === 'guardians') {
+        const total = (guardiansSessionCases && guardiansSessionCases.length) || 4;
+        score = (guardiansFirstAttemptScore || 0) * 25;
+        maxScore = total * 25;
+        pct = Math.round(((guardiansFirstAttemptScore || 0) / total) * 100);
+        progressText = `انتهى الوقت — الحالة ${(guardiansCurrentCaseIdx || 0) + 1}/${total}`;
+      } else if (gid === 'safe-injection') {
+        score = siScore || 0;
+        const total = (siCurrentCases && siCurrentCases.length) || 4;
+        maxScore = total * 25;
+        pct = maxScore ? Math.round((score / maxScore) * 100) : 0;
+        progressText = `انتهى الوقت — ${siUserAnswers ? siUserAnswers.length : 0}/${total} حالات`;
+      } else if (gid === 'bundle-challenge' && window.HaiBundleEngine && typeof window.HaiBundleEngine.getSoloSummary === 'function') {
+        const sum = window.HaiBundleEngine.getSoloSummary();
+        score = sum.score || 0;
+        maxScore = sum.maxScore || 100;
+        pct = sum.percentage || 0;
+        progressText = `انتهى الوقت — ${sum.progressText || ''}`;
+      }
+
+      submitSoloAttempt({
+        score,
+        maxScore,
+        percentage: pct,
+        durationSeconds: 600,
+        progressText,
+        gameState: captureSoloGameState(gid)
+      }).then(() => {
+        showSoloStudentStatusCard('submitted', 'تم تسليم النتيجة بنجاح', 'تم حفظ نتيجتك عند انتهاء الوقت وإرسالها إلى الأستاذ.', {
+          studentName: window.soloStudentState.studentName,
+          score,
+          maxScore,
+          percentage: pct,
+          progressText,
+          resultCode: window.__lastSoloResultCode || ''
+        });
+      });
+    }
+
+    function formatSoloLocalTime(isoStr) {
+      if (!isoStr) return '—';
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr;
+        return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' • ' + d.toLocaleDateString('ar-EG');
+      } catch (e) { return isoStr; }
+    }
+
+    function escapeHtmlSolo(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
   </script>
 </body>
 </html>

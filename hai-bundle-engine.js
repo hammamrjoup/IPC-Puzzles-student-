@@ -413,6 +413,31 @@
       cycleRestartNotified: session.cycleRestartNotified
     };
     localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(stateToSave));
+    let correctSoFar = 0;
+    session.cases.forEach(c => {
+      const a = session.answers[c.id];
+      if (a && a.firstAttemptCorrect) correctSoFar++;
+    });
+    const total = session.cases.length || 1;
+    const pct = Math.round((correctSoFar / total) * 100);
+    if (window.isSoloStudentSession && typeof window.onSoloBundleProgress === 'function') {
+      window.onSoloBundleProgress({
+        type: 'quiz',
+        state: stateToSave,
+        score: pct,
+        maxScore: 100,
+        percentage: pct,
+        progressText: `${Object.keys(session.answers).length}/${total} حالات (${correctSoFar} صحيحة)`
+      });
+    }
+    if (window.IPCUnified && typeof window.IPCUnified.recordProgress === 'function') {
+      window.IPCUnified.recordProgress('bundle-challenge', {
+        score: pct,
+        maxScore: 100,
+        percentage: pct,
+        progressText: `${Object.keys(session.answers).length}/${total} حالات (${correctSoFar} صحيحة)`
+      });
+    }
   }
 
   function tryRestoreSession() {
@@ -507,7 +532,7 @@
     return `
       <div class="relative w-full h-[230px] sm:h-[270px] bg-slate-950 rounded-2xl border border-cyan-500/50 overflow-hidden shadow-xl flex flex-col justify-between group">
         <!-- Photorealistic Background Image -->
-        <img src="clabsi_realistic_scene.jpg" alt="CLABSI Procedural Scene" class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105 group-hover:scale-101 transition-transform duration-500 pointer-events-none" />
+        <img src="assets/clabsi_realistic_scene.jpg" alt="CLABSI Procedural Scene" class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105 group-hover:scale-101 transition-transform duration-500 pointer-events-none" />
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-slate-950/70 pointer-events-none"></div>
 
         <!-- Top Overlay Header -->
@@ -559,7 +584,7 @@
     return `
       <div class="relative w-full h-[230px] sm:h-[270px] bg-slate-950 rounded-2xl border border-amber-500/50 overflow-hidden shadow-xl flex flex-col justify-between group">
         <!-- Photorealistic Background Image -->
-        <img src="cauti_realistic_scene.jpg" alt="CAUTI Bedside Scene" class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105 group-hover:scale-101 transition-transform duration-500 pointer-events-none" />
+        <img src="assets/cauti_realistic_scene.jpg" alt="CAUTI Bedside Scene" class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105 group-hover:scale-101 transition-transform duration-500 pointer-events-none" />
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-slate-950/70 pointer-events-none"></div>
 
         <!-- Top Overlay Header -->
@@ -623,7 +648,7 @@
     return `
       <div class="relative w-full h-[230px] sm:h-[270px] bg-slate-950 rounded-2xl border border-teal-500/50 overflow-hidden shadow-xl flex flex-col justify-between group">
         <!-- Photorealistic Background Image -->
-        <img src="vap_realistic_scene.jpg" alt="VAP ICU Scene" class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105 group-hover:scale-101 transition-transform duration-500 pointer-events-none" />
+        <img src="assets/vap_realistic_scene.jpg" alt="VAP ICU Scene" class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105 group-hover:scale-101 transition-transform duration-500 pointer-events-none" />
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-slate-950/70 pointer-events-none"></div>
 
         <!-- Top Overlay Header -->
@@ -677,7 +702,7 @@
     return `
       <div class="relative w-full h-[230px] sm:h-[270px] bg-slate-950 rounded-2xl border border-emerald-500/50 overflow-hidden shadow-xl flex flex-col justify-between group">
         <!-- Photorealistic Background Image -->
-        <img src="ssi_realistic_scene.jpg" alt="SSI Surgical Operating Suite" class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105 group-hover:scale-101 transition-transform duration-500 pointer-events-none" />
+        <img src="assets/ssi_realistic_scene.jpg" alt="SSI Surgical Operating Suite" class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105 group-hover:scale-101 transition-transform duration-500 pointer-events-none" />
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-slate-950/70 pointer-events-none"></div>
 
         <!-- Top Overlay Header -->
@@ -762,6 +787,7 @@
    */
   function renderStartScreen(container) {
     const isStudent = window.isStudentMode || (new URLSearchParams(window.location.search)).get('mode') === 'student';
+    const isSolo = !!window.isSoloStudentSession;
     const playableHandover = getPlayableHandoverCards();
     const allHandover = window.HAI_HANDOVER_CASES || [];
 
@@ -769,9 +795,11 @@
       <!-- TOP NAVIGATION BAR -->
       <div class="w-full bg-white border border-slate-300 rounded-2xl p-2 sm:p-3 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <button onclick="switchMainView('portal')" title="العودة للبوابة الرئيسية" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-200 hover:text-white border border-cyan-400 text-xs font-black flex items-center gap-1.5 transition shadow">
-            <span>🏛️</span> <span class="hidden sm:inline">الرئيسية</span>
-          </button>
+          ${!isSolo ? `
+            <button onclick="switchMainView('portal')" title="العودة للبوابة الرئيسية" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-200 hover:text-white border border-cyan-400 text-xs font-black flex items-center gap-1.5 transition shadow">
+              <span>🏛️</span> <span class="hidden sm:inline">الرئيسية</span>
+            </button>
+          ` : ''}
           <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gradient-to-r from-blue-950 via-indigo-950 to-slate-950 border border-blue-400 text-white shadow-xs">
             <span class="text-base">📦</span>
             <span class="text-xs font-black tracking-tight text-blue-200">MODULE 5: أكمل الحزمة | HAI BUNDLE CHALLENGE</span>
@@ -976,6 +1004,7 @@
           </div>
 
           <!-- All Cases Practice Card -->
+          ${!isSolo ? `
           <div class="p-4 rounded-3xl bg-white border border-slate-300 shadow flex flex-col justify-between">
             <div>
               <div class="flex items-center gap-2 mb-2">
@@ -993,6 +1022,7 @@
               <span>📖 Browse All 100 Cases</span>
             </button>
           </div>
+          ` : ''}
         </div>
 
       </div>
@@ -1340,24 +1370,37 @@
     // Discussion Question: Pick the hardest case from those needing correction, or case 25
     let discussionCase = decisionsNeedingCorrection[0] || session.cases[session.cases.length - 1];
 
+    const isSolo = !!window.isSoloStudentSession;
     container.innerHTML = `
       <!-- RESULTS TOP BAR -->
       <div class="w-full bg-white border border-slate-300 rounded-2xl p-2 sm:p-3 shadow-sm flex items-center justify-between gap-2" dir="${currentLang === 'en' ? 'ltr' : 'rtl'}">
         <div class="flex items-center gap-2">
-          <button onclick="switchMainView('portal')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-200 text-xs font-black transition flex items-center gap-1.5 shadow cursor-pointer">
-            <span>🏛️</span> <span>${t('All Puzzles Hub', 'الرئيسية | All Puzzles')}</span>
-          </button>
+          ${!isSolo ? `
+            <button onclick="switchMainView('portal')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-200 text-xs font-black transition flex items-center gap-1.5 shadow cursor-pointer">
+              <span>🏛️</span> <span>${t('All Puzzles Hub', 'الرئيسية | All Puzzles')}</span>
+            </button>
+          ` : ''}
           <span class="text-xs font-black text-slate-800">${t('Clinical Bundle Performance Report', 'تقرير إنجاز الحزمة السريرية')}</span>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="window.HaiBundleEngine.toggleLanguage()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-black transition flex items-center gap-1 cursor-pointer">
             <span>🌐</span> <span>${currentLang === 'en' ? 'EN | عربي' : 'عربي | EN'}</span>
           </button>
-          <button onclick="window.HaiBundleEngine.startQuickRound()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black transition shadow flex items-center gap-1 cursor-pointer">
-            <span>🔄</span> <span>${t('New Quick Round', 'جولة سريعة جديدة')}</span>
-          </button>
+          ${!isSolo ? `
+            <button onclick="window.HaiBundleEngine.startQuickRound()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black transition shadow flex items-center gap-1 cursor-pointer">
+              <span>🔄</span> <span>${t('New Quick Round', 'جولة سريعة جديدة')}</span>
+            </button>
+          ` : ''}
         </div>
       </div>
+
+      ${isSolo ? `
+        <div class="w-full max-w-4xl mx-auto mt-2 p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 border-2 border-emerald-300 text-white shadow-xl text-center" dir="rtl">
+          <div class="text-base sm:text-lg font-black">✅ تم حفظ وإرسال نتيجتك بنجاح إلى الأستاذ!</div>
+          <div class="text-xs text-emerald-100 mt-1">الطالب: <strong>${typeof escapeHtmlSolo === 'function' ? escapeHtmlSolo((window.soloStudentState && window.soloStudentState.studentName) ? window.soloStudentState.studentName : '') : ((window.soloStudentState && window.soloStudentState.studentName) ? window.soloStudentState.studentName : '')}</strong> • النتيجة: <strong>${percent}% (${correctCount}/${totalCases})</strong> • أُغلق هذا الرمز لمنع المحاولات المكررة.</div>
+          <div id="hai-solo-receipt-slot" class="mt-2"></div>
+        </div>
+      ` : ''}
 
       <!-- MAIN RESULTS CARD -->
       <div class="w-full max-w-4xl mx-auto my-3 p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-[#02132b] via-[#052347] to-[#011425] border-2 border-blue-400 shadow-2xl text-white flex flex-col gap-5" dir="${currentLang === 'en' ? 'ltr' : 'rtl'}">
@@ -1457,6 +1500,7 @@
         ` : ''}
 
         <!-- BOTTOM ACTION BUTTONS -->
+        ${!isSolo ? `
         <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-blue-500/30">
           <button onclick="window.HaiBundleEngine.practiceHardestSkill()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
             <span>🎯</span> <span>تدرّب مرة أخرى على الحزمة التي تحتاج مراجعة</span>
@@ -1466,6 +1510,7 @@
             <span>🚀</span> <span>جولة جديدة بحالات غير مكررة</span>
           </button>
         </div>
+        ` : ''}
 
       </div>
     `;
@@ -1656,6 +1701,34 @@
     session.isRunning = false;
     soundEngine.playStationFanfare();
     saveActiveSession();
+    const totalCases = session.cases.length || 1;
+    let correctCount = 0;
+    session.cases.forEach(c => {
+      const ans = session.answers[c.id];
+      if (ans && ans.firstAttemptCorrect) correctCount++;
+    });
+    const percent = Math.round((correctCount / totalCases) * 100) || 0;
+    const elapsed = session.mode === 'quick' ? Math.max(0, 540 - (session.timeRemaining || 0)) : 0;
+    if (window.isSoloStudentSession && typeof window.onSoloBundleCompleted === 'function') {
+      window.onSoloBundleCompleted({
+        score: percent,
+        maxScore: 100,
+        percentage: percent,
+        durationSeconds: elapsed,
+        progressText: `${correctCount}/${totalCases} حالات (${percent}%)`,
+        details: { correctCount, totalCases, mode: session.mode },
+        gameState: { completed: true, mode: session.mode, answers: session.answers }
+      });
+    }
+    if (window.IPCUnified && typeof window.IPCUnified.recordCompletion === 'function') {
+      window.IPCUnified.recordCompletion('bundle-challenge', {
+        score: percent,
+        maxScore: 100,
+        percentage: percent,
+        durationSeconds: elapsed,
+        progressText: `${correctCount}/${totalCases} حالات (${percent}%)`
+      });
+    }
     render();
   }
 
@@ -1971,6 +2044,19 @@
         cardStates: handoverState.cardStates
       };
       localStorage.setItem(STORAGE_KEYS.HANDOVER_SESSION, JSON.stringify(data));
+      if (window.isSoloStudentSession && typeof window.onSoloBundleProgress === 'function') {
+        const playable = getPlayableHandoverCards();
+        const doneCount = playable.filter(c => handoverState.cardStates[c.id] && handoverState.cardStates[c.id].handoffSubmitted).length;
+        const pct = playable.length ? Math.round((doneCount / playable.length) * 100) : 0;
+        window.onSoloBundleProgress({
+          type: 'handover',
+          state: data,
+          score: pct,
+          maxScore: 100,
+          percentage: pct,
+          progressText: `تسليم الوردية: ${doneCount}/${playable.length} بطاقات`
+        });
+      }
     } catch (e) {}
   }
 
@@ -2246,6 +2332,38 @@
       switchHandoverCard(playable[curIdx + 1].id);
     } else {
       // Completed all
+      if (window.IPCUnified && typeof window.IPCUnified.recordCompletion === 'function') {
+        window.IPCUnified.recordCompletion('bundle-challenge', {
+          score: 100,
+          maxScore: 100,
+          percentage: 100,
+          durationSeconds: 0,
+          progressText: `تسليم الوردية (${playable.length}/${playable.length} بطاقات)`
+        });
+      }
+      if (window.isSoloStudentSession && typeof window.onSoloBundleCompleted === 'function') {
+        window.onSoloBundleCompleted({
+          score: 100,
+          maxScore: 100,
+          percentage: 100,
+          durationSeconds: 0,
+          progressText: `إكمال جميع بطاقات تسليم الوردية (${playable.length}/${playable.length})`,
+          details: { mode: 'handover', cardsCompleted: playable.length },
+          gameState: { completed: true, mode: 'handover', cardStates: handoverState.cardStates }
+        });
+        showToast("🏆 جولة تسليم الوردية مكتملة", "تم حفظ وإرسال نتيجتك بنجاح!", "emerald");
+        if (typeof showSoloStudentStatusCard === 'function') {
+          showSoloStudentStatusCard('submitted', 'تم تسليم النتيجة بنجاح', 'أتممت جميع بطاقات تسليم الوردية بنجاح!', {
+            studentName: (window.soloStudentState && window.soloStudentState.studentName) || 'طالب',
+            score: 100,
+            maxScore: 100,
+            percentage: 100,
+            progressText: `تسليم الوردية: ${playable.length}/${playable.length} بطاقات`,
+            resultCode: window.__lastSoloResultCode || ''
+          });
+        }
+        return;
+      }
       showToast("🏆 جولة تسليم الوردية مكتملة", "أتممت جميع بطاقات التدريب السريري بنجاح!", "emerald");
       exitHandoverPractice();
     }
@@ -2871,6 +2989,36 @@
   // =========================================================================
   window.HaiBundleEngine = {
     init: function () {
+      if (window.__soloFreshBundle) {
+        window.__soloFreshBundle = false;
+        window.__pendingSoloBundleState = null;
+        clearActiveSession();
+        clearHandoverSession();
+        session.isRunning = false;
+        session.isPaused = false;
+        session.isCompleted = false;
+        session.mode = 'quick';
+        session.cases = [];
+        session.currentIndex = 0;
+        session.answers = {};
+        session.multiStepProgress = {};
+        session.badgesEarned = { eagleEye: false, bundleMastered: false };
+        session.shieldStationsCompleted = { CLABSI: false, CAUTI: false, VAP: false, SSI: false };
+        session._isZoomed = false;
+        handoverState.active = false;
+        handoverState.cardStates = {};
+        render();
+        return;
+      }
+      if (window.__pendingSoloBundleState) {
+        const pending = window.__pendingSoloBundleState;
+        window.__pendingSoloBundleState = null;
+        if (pending.type === 'handover' && pending.state) {
+          localStorage.setItem(STORAGE_KEYS.HANDOVER_SESSION, JSON.stringify(pending.state));
+        } else if (pending.type === 'quiz' && pending.state) {
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(pending.state));
+        }
+      }
       const restoredHandover = tryRestoreHandoverSession();
       if (restoredHandover) {
         render();
@@ -2887,6 +3035,20 @@
       const card = urlParams.get('card');
       if (practice === 'handover' || card) {
         startHandoverPractice(card);
+      }
+    },
+    restoreSoloState: function (pending) {
+      if (!pending) return;
+      if (pending.type === 'handover' && pending.state) {
+        localStorage.setItem(STORAGE_KEYS.HANDOVER_SESSION, JSON.stringify(pending.state));
+        tryRestoreHandoverSession();
+        render();
+      } else if (pending.type === 'quiz' && pending.state) {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(pending.state));
+        if (tryRestoreSession()) {
+          render();
+          if (session.timeRemaining) startTimer();
+        }
       }
     },
     startHandoverPractice,
@@ -2907,6 +3069,34 @@
     exitHandoverPractice,
     openPrintableRoleCardsModal,
     getHandoverState: () => handoverState,
+    getSoloSummary: function () {
+      if (handoverState && handoverState.active) {
+        const playable = getPlayableHandoverCards();
+        const doneCount = playable.filter(c => handoverState.cardStates[c.id] && handoverState.cardStates[c.id].handoffSubmitted).length;
+        const pct = playable.length ? Math.round((doneCount / playable.length) * 100) : 0;
+        return {
+          score: pct,
+          maxScore: 100,
+          percentage: pct,
+          progressText: `تسليم الوردية: ${doneCount}/${playable.length} بطاقات`
+        };
+      }
+      const total = (session.cases && session.cases.length) ? session.cases.length : 0;
+      let correct = 0;
+      if (total > 0 && session.answers) {
+        session.cases.forEach(c => {
+          const a = session.answers[c.id];
+          if (a && a.firstAttemptCorrect) correct++;
+        });
+      }
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+      return {
+        score: pct,
+        maxScore: 100,
+        percentage: pct,
+        progressText: total ? `${Object.keys(session.answers || {}).length}/${total} حالات (${correct} صحيحة)` : 'جاري البدء'
+      };
+    },
     render,
     startQuickRound,
     startCustomRound,
