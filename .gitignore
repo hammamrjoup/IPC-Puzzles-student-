@@ -1,0 +1,9 @@
+_old_backups/
+ipc-challenge/
+*.bak*
+*.zip
+*.tmp
+solo_sessions_db.json
+server/solo_sessions_db.json
+unified_results_db.json
+server/unified_results_db.json

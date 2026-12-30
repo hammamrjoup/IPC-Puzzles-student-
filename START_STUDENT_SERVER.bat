@@ -8,6 +8,6 @@ echo.
 echo Starting local web server with Remote State Sync for students on the same Wi-Fi...
 echo.
 
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0server.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0server\server.ps1"
 
 pause
